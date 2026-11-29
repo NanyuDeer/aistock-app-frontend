@@ -263,6 +263,14 @@ export interface InvestmentSummary {
   rating: 'positive' | 'neutral' | 'negative'
 }
 
+/** 结构化事件判断：反证 / 置信度（旧报告可能缺失）。 */
+export interface EventJudgment {
+  primary_cause: string | null
+  confidence: string
+  counter_points: string[]
+  counter_note: string
+}
+
 // ==================== 事件详情 ====================
 
 /** 事件详情 API 响应 */
@@ -281,6 +289,8 @@ export interface EventDetailResponse {
   eventUnderstanding?: EventUnderstanding
   /** AI 投资总结 */
   investmentSummary?: InvestmentSummary
+  /** 结构化事件判断（反证/置信度）；旧报告缺失时为 null */
+  eventJudgment?: EventJudgment | null
 }
 
 // ==================== API 请求参数 ====================

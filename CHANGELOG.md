@@ -1,5 +1,20 @@
 # CHANGELOG.md — aistock-app-frontend 变更记录
 
+## [master] 2026-11-29 — 事件详情反证上屏（C13 judgment）
+
+**开发者**: Aria
+
+### 新增
+
+- 事件详情消费 `analysis_reports.event_judgment`（旧缓存回退 `event_transmission_counter`），`InvestmentSummaryCard` 新增「反证 / 置信度」区块；无 judgment 的旧报告不渲染。
+- 首页午报卡 tags 优先读 `judgment.key_drivers`（去空去重最多 3 条），缺失回退原 highlight/summary 逻辑；该改动位于 briefing 重构的新文件 `briefingCard.ts` / `types/briefing.ts`，随该重构一并提交。
+
+### 测试
+
+- `eventAdapter.spec.ts` 16 passed；`briefingCard.spec.ts` 10 passed；`pnpm type-check` 通过。
+
+---
+
 ## [master] 2026-11-20 — 0.1.7 版本发布
 
 **开发者**: 项目组

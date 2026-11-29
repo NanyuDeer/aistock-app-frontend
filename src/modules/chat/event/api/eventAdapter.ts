@@ -28,6 +28,7 @@ import type {
   EventType,  // 用于 historyEvents 类型断言
   MarketSentiment,  // 用于 direction → sentiment 转换
   ImpactVitality,  // 事件影响存活度（annotation-only 标注）
+  EventJudgment,  // 结构化事件判断（反证/置信度）
 } from '../types'
 import { EVENT_TYPES } from '../constants'
 import { isEventFollowed } from '../eventFollowStore'
@@ -149,6 +150,19 @@ export interface BackendEventDetailData {
         rating: 'positive' | 'neutral' | 'negative'
       }
       event_podcast_brief?: string
+      /** 结构化事件判断（新数据；旧缓存可能缺失） */
+      event_judgment?: {
+        primary_cause?: string
+        confidence?: string
+        counter_points?: string[]
+        counter_note?: string
+      }
+      /** 旧版反证字段（兼容回退） */
+      event_transmission_counter?: {
+        counter_points?: string[]
+        counter_note?: string
+        transmission_confidence?: string
+      }
     }
   }
   data_source: string
@@ -322,6 +336,39 @@ function adaptEventItem(backendEvent: BackendEventListData['events'][0]): EventI
 
 // ==================== 详情接口适配 ====================
 
+/** 非空字符串判断（去空白）。 */
+function nonEmpty(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() !== '' ? value : null
+}
+
+/**
+ * 事件判断适配（反证/置信度）：
+ * - 优先 event_judgment，缺失时回退 event_transmission_counter；
+ * - primary_cause 缺失时回退 event_investment.conclusion；
+ * - counter_points 过滤空串，counter_note 默认空串，confidence 默认 medium；
+ * - 两者都缺失 → null（旧报告行为不变）。
+ */
+function adaptEventJudgment(
+  analysis: BackendEventDetailData['content']['analysis_reports'],
+): EventJudgment | null {
+  const judgment = analysis.event_judgment
+  const legacy = analysis.event_transmission_counter
+  if (!judgment && !legacy) return null
+
+  const counterPoints = (judgment?.counter_points ?? legacy?.counter_points ?? [])
+    .filter((point): point is string => typeof point === 'string' && point.trim() !== '')
+
+  return {
+    primary_cause: nonEmpty(judgment?.primary_cause)
+      ?? nonEmpty(analysis.event_investment?.conclusion),
+    confidence: nonEmpty(judgment?.confidence)
+      ?? nonEmpty(legacy?.transmission_confidence)
+      ?? 'medium',
+    counter_points: counterPoints,
+    counter_note: judgment?.counter_note ?? legacy?.counter_note ?? '',
+  }
+}
+
 /**
  * 详情接口适配器
  * 将后端 BackendEventDetailResponse 转换为前端 EventDetailResponse
@@ -384,6 +431,7 @@ export function adaptEventDetail(backend: BackendEventDetailData): EventDetailRe
       }
     }),
     investmentSummary: analysis.event_investment,
+    eventJudgment: adaptEventJudgment(analysis),
 
     // 生成字段
     graph: generateGraphFromChain(analysis.event_transmission?.chain || []),

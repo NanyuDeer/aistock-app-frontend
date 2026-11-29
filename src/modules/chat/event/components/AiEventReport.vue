@@ -58,7 +58,7 @@
         :is-last="index === mainSteps.length - 1"
       >
         <template v-if="step.status === 'completed'">
-          <InvestmentSummaryCard :data="detail.investmentSummary" />
+          <InvestmentSummaryCard :data="detail.investmentSummary" :judgment="detail.eventJudgment" />
         </template>
       </AiAnalysisSection>
 
