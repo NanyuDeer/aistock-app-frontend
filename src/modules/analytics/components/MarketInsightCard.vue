@@ -11,6 +11,9 @@
       @click="toggle"
     />
 
+    <!-- 局面：不折叠，一眼可见。接口 404/失败时整块不渲染，卡片与线上现状一致 -->
+    <MarketInsightStatusRow v-if="insight" :insight="insight" />
+
     <view v-if="canViewFullReport" class="detail-toggle" @tap="toggle">
       <text class="toggle-text">{{ expanded ? '收起详情' : '展开详情' }}</text>
       <text class="toggle-icon" :class="{ 'is-open': expanded }">▾</text>
@@ -28,18 +31,24 @@
 
       <!-- 预判（forecast 强相关；组件自带「影响持续性预判」标题，prediction 为空时不渲染） -->
       <MarketTracePrediction v-if="presentation.prediction" :prediction="presentation.prediction" />
+
+      <!-- 位置（研判层）：三行格子图 + 历史区间 + 失效条件 -->
+      <MarketInsightPosition v-if="insight" :insight="insight" />
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { InsightCard } from '@/shared/components'
 import { toMarketInsightBrief } from '@/modules/analytics/utils/marketInsightBrief'
 import type { MarketTracePresentation } from '@/modules/analytics/utils/marketTraceReview'
 import MarketTracePhenomenon from './MarketTracePhenomenon.vue'
 import MarketTraceTimeline from './MarketTraceTimeline.vue'
 import MarketTracePrediction from './MarketTracePrediction.vue'
+import MarketInsightStatusRow from './MarketInsightStatusRow.vue'
+import MarketInsightPosition from './MarketInsightPosition.vue'
+import { marketInsightApi, type MarketInsight } from '@/shared/api/modules/marketInsight'
 
 const props = defineProps<{
   presentation: MarketTracePresentation
@@ -48,6 +57,24 @@ const props = defineProps<{
 /** 付费墙预留：本期恒 true，后续升级为付费用户才可查看/导出完整报告 */
 const canViewFullReport = ref(true)
 const expanded = ref(false)
+
+/**
+ * 研判结果（局面/位置）。按报告日期取；取不到就整块不渲染——
+ * 洞见卡的主叙事是溯源，位置是附加信息，不该因为附加信息缺失而报错或占位。
+ */
+const insight = ref<MarketInsight | null>(null)
+watch(
+  () => props.presentation.reportDate,
+  async (date) => {
+    if (!date) return
+    try {
+      insight.value = await marketInsightApi.get(date)
+    } catch {
+      insight.value = null
+    }
+  },
+  { immediate: true },
+)
 
 const brief = computed(
   () => toMarketInsightBrief(props.presentation)!, // props.presentation 为必填非空 prop，函数仅对 null/undefined 输入返回 null，此处恒非空
