@@ -77,7 +77,6 @@ export default defineConfig({
       'src/shared/components/NotificationDropdown.spec.ts',
       'src/shared/utils/floatingEngine.spec.ts',
       'src/shared/utils/cardStackSwipe.spec.ts',
-      'src/shared/utils/middayReport.spec.ts',
       'src/modules/favorites/components/InsightDetailLayout.spec.ts',
       'src/modules/favorites/pages/monitor.spec.ts',
       'src/modules/favorites/pages/insight.mount.spec.ts',

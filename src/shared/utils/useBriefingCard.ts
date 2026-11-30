@@ -1,36 +1,38 @@
 /**
- * 晨报/午间报/晚报卡片组合式 Hook
- * 封装时间判断、API 调用、数据解析和状态管理
+ * 晨报/午间报/晚报首页「今日专属」卡片组合式 Hook。
  *
- * 首页“今日专属”卡片支持晨报/午间报/晚报切换：午间报走通用报告端点
- * （/agent/report/midday/:date），结构为 display_report；晨/晚报走结构化
- * Brief 端点（/agent/brief/:type/:date），结构为 brief.v1。
+ * 三个时段统一走 briefing.v1 信封（getBriefing），由薄投射层
+ * toBriefingCardModel 生成卡片视图模型；当日无报告时按 7 个自然日回退，
+ * 口径与早点听页一致。
  */
 import { ref, computed, type Ref, type ComputedRef } from 'vue'
 import { agentApi } from '@/shared/api/modules/agent'
+import type { BriefingSlot } from '@/shared/types/briefing'
 import {
-  parseBriefingReport,
-  type BriefingReport,
-  type BriefingType,
-} from './briefingReport'
-import { parseMiddayReport, type MiddayReport } from './middayReport'
+  fetchBriefingWithFallback,
+  toBriefingCardModel,
+  type BriefingCardModel,
+} from './briefingCard'
 import { shanghaiDateString, shanghaiDateTimeParts } from './tradingTime'
-
-export type { BriefingReport, BriefingType } from './briefingReport'
-export type { MiddayReport } from './middayReport'
 
 /** 首页“今日专属”卡片展示的报告类型：晨报 / 午间报 / 晚报。 */
 export type HomeBriefingType = 'morning' | 'midday' | 'evening'
 
 export type BriefingStatus = 'idle' | 'loading' | 'ready' | 'empty' | 'error'
 
+/** 首页展示类型 → briefing.v1 信封 slot。 */
+export const SLOT_BY_HOME_TYPE: Record<HomeBriefingType, BriefingSlot> = {
+  morning: 'pre',
+  midday: 'mid',
+  evening: 'post',
+}
+
 export interface BriefingCardState {
   type: Ref<HomeBriefingType>
+  /** 用户请求日期，不因回退改写。 */
   date: Ref<string>
   typeLabel: ComputedRef<string>
-  summary: Ref<string>
-  report: Ref<BriefingReport | null>
-  middayReport: Ref<MiddayReport | null>
+  card: Ref<BriefingCardModel | null>
   loading: Ref<boolean>
   status: Ref<BriefingStatus>
   refresh: () => Promise<void>
@@ -59,11 +61,11 @@ export function useBriefingCard(
 ): BriefingCardState {
   const type = ref<HomeBriefingType>(fixedType ?? briefingTypeAtShanghaiTime())
   const date = ref<string>(fixedDate ?? shanghaiDateString())
-  const summary = ref('')
-  const report = ref<BriefingReport | null>(null)
-  const middayReport = ref<MiddayReport | null>(null)
+  const card = ref<BriefingCardModel | null>(null)
   const loading = ref(false)
   const status = ref<BriefingStatus>('idle')
+  /** 刷新序号：丢弃类型/日期切换后迟到的旧响应。 */
+  let loadSeq = 0
 
   const typeLabel = computed(() => {
     if (type.value === 'morning') return '晨报'
@@ -72,52 +74,35 @@ export function useBriefingCard(
   })
 
   async function fetchData() {
+    const seq = ++loadSeq
     loading.value = true
     status.value = 'loading'
-    try {
-      // 午间报分支：走通用报告端点，结构为 display_report（同早点听页方案 A）
-      if (type.value === 'midday') {
-        const res: unknown = await agentApi.getReport('midday', date.value)
-        middayReport.value = parseMiddayReport(res, date.value)
-        report.value = null
-        if (!middayReport.value) {
-          status.value = 'empty'
-          summary.value = ''
-          return
-        }
-        summary.value = middayReport.value.content.display_report.summary
-        status.value = 'ready'
-        return
-      }
 
-      // 晨/晚报分支：午间报数据与晨晚不通用，切换类型时清空
-      middayReport.value = null
-      const res: unknown = await agentApi.getBrief(type.value, date.value)
-      // 兼容两种响应格式：{ data: { content } } 或 { content }
-      const data = (res as Record<string, unknown>)?.data ?? res
-      if (!data) {
-        status.value = 'empty'
-        summary.value = ''
-        report.value = null
-        return
+    try {
+      const outcome = await fetchBriefingWithFallback(
+        (slot, targetDate) => agentApi.getBriefing(slot, targetDate),
+        SLOT_BY_HOME_TYPE[type.value],
+        date.value,
+        7,
+      )
+      if (seq !== loadSeq) return
+
+      if (outcome.kind === 'ready') {
+        card.value = toBriefingCardModel(outcome.envelope)
+        status.value = 'ready'
+      } else {
+        card.value = null
+        status.value = outcome.kind
       }
-      const parsed = parseBriefingReport(data, type.value)
-      if (!parsed) {
-        status.value = 'empty'
-        summary.value = ''
-        report.value = null
-        return
-      }
-      report.value = parsed
-      summary.value = parsed.summary
-      status.value = 'ready'
     } catch {
-      status.value = 'error'
-      summary.value = ''
-      report.value = null
-      middayReport.value = null
+      if (seq === loadSeq) {
+        card.value = null
+        status.value = 'error'
+      }
     } finally {
-      loading.value = false
+      if (seq === loadSeq) {
+        loading.value = false
+      }
     }
   }
 
@@ -125,9 +110,7 @@ export function useBriefingCard(
     type,
     date,
     typeLabel,
-    summary,
-    report,
-    middayReport,
+    card,
     loading,
     status,
     refresh: fetchData,

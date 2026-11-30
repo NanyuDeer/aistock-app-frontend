@@ -3,6 +3,30 @@
  */
 import request from '../request'
 import { API_BASE_URL, WS_BASE_URL, AGENT_WS_BASE_URL } from '@/shared/utils/constants'
+import type { BriefingEnvelopeV1, BriefingSlot } from '@/shared/types/briefing'
+
+/**
+ * 判断是否为 briefing.v1 信封。
+ * 后端查无报告时返回 {code:0,data:null}，响应拦截器 `data ?? response.data`
+ * 会把它回退成整个响应体（truthy），因此调用方必须以信封结构为准判空。
+ */
+function isBriefingEnvelope(value: unknown): value is BriefingEnvelopeV1 {
+  if (!value || typeof value !== 'object') return false
+  const record = value as Record<string, unknown>
+  return record.schema_version === 'briefing.v1'
+    && typeof record.slot === 'string'
+    && typeof record.date === 'string'
+}
+
+/** 归一化简报返回：合法信封原样返回，兼容 {data:信封}，其余（含空态响应体）一律 null */
+function normalizeBriefingEnvelope(value: unknown): BriefingEnvelopeV1 | null {
+  if (isBriefingEnvelope(value)) return value
+  if (value && typeof value === 'object') {
+    const nested = (value as Record<string, unknown>).data
+    if (isBriefingEnvelope(nested)) return nested
+  }
+  return null
+}
 
 export interface ProgressStep {
   label: string
@@ -879,6 +903,14 @@ export const agentApi = {
   /** 读取由对应 Brief 生成的双人播报。 */
   getBroadcast(type: BriefType, date: string) {
     return request.get<BroadcastV1>(`/agent/broadcast/${type}/${date}`)
+  },
+
+  /**
+   * 统一简报出口：pre=早报 / mid=午报 / post=晚报。
+   */
+  async getBriefing(slot: BriefingSlot, date: string): Promise<BriefingEnvelopeV1 | null> {
+    const res = await request.get<unknown>(`/agent/briefing/${slot}/${date}`)
+    return normalizeBriefingEnvelope(res)
   },
 
   /** 生成双人对话音频 */

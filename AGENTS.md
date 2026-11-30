@@ -9,6 +9,23 @@
 > **新增模块 / 页面 / API 时必读**：本文件第 4 节（开发规范）和第 5 节（关键约束）。
 > 各子模块有独立的 `AGENTS.md`（`src/modules/<模块>/AGENTS.md`），说明该模块的功能、页面、组件和依赖。
 
+## 开发智能体行为规范（跨工具通用，最高优先）
+
+> 本规范约束所有开发智能体（Trae Work / WorkBuddy / Codex 等），工具配置各异，但以本文件为唯一事实源。完整规划见 aistock-agent-py 仓库《架构可观测与开发规范规划》。
+
+### 流程铁律（spec-driven：先画图再动手）
+
+1. 非平凡改动先写 spec（目标 / 阶段 / 每阶段验收标准 / 依赖 / 红线），再拆 plan（逐 phase 的可独立实现 + 独立验证任务），逐 phase 执行。
+2. 禁止「分析完直接给最容易实现的改动」；禁止跳过 spec 直接编码。
+3. 一次只改一个可归因维度（prompt / 工具集 / 预算 / 循环策略分开改）。
+4. 每个 phase 结束先验证（跑命令 / 测试）再进入下一个；没跑验证不得声称「完成 / 通过 / 修复」。
+5. 收尾用大白话 + 打比方总结「做了什么、为什么、处于架构哪一环」。
+
+### 反模式（禁止）
+
+- 禁止猜：拿不到代码 / 数据证据就标「未核实」，不编造。
+- 禁止降级目标：实现与目标冲突时改架构，不改目标。
+
 ## 1. 项目概述
 
 AiStock App 前端，基于 uni-app + Vue 3 + TypeScript，一套代码覆盖 App / H5 / 小程序三端。后端为 aistock-app-api。H5 用于 App 预览，必须具备完整的 App 功能（无功能阉割）。
@@ -42,7 +59,7 @@ AiStock App 前端，基于 uni-app + Vue 3 + TypeScript，一套代码覆盖 Ap
 
 | 页面 | 文件 | 说明 |
 |------|------|------|
-| 早点听 | `briefing/index.vue` | 晨报/午间报/晚报三 Tab（午间报=盘中报，2026-08-24）。晨/晚报：音频入口 + 3-5条结构化洞见，点击音频卡片进入详情页。午间报：走 `agentApi.getReport('midday', date)` 渲染 `content.display_report`（summary/details/risks，样式参考晨报头条卡片），音频读 `content.audio_path`（可选——后端有音频才渲染音频条并经 podcast store 播放，无音频只展示文字、不跳详情页仅播放）；午后前瞻为机会/风险双栏对位（opportunities ≤8字短词 4-5 个 + risks 短词，schema 2.1；老数据回退段落流）。非交易日/当日无报告时自动向前回退最近可用报告（最多 7 天）并标注日期。音频纳入全局播报互斥（podcast store acquireExternal）：播放前注册、暂停/结束/卸载注销 |
+| 早点听 / 简报 | `briefing/index.vue` / `briefing/prototype.vue` | 晨报/午间报/晚报三 Tab（午间报=盘中报，2026-08-24）。三时段统一消费 `briefing.v1` 信封：`agentApi.getBriefing(slot,date)`（`/api/agent/briefing/:slot/:date`，无 mock 分支）+ `components/BriefingView.vue` 渲染，共享壳 `BriefingAudioBar|BriefingHighlightCard|BriefingSectionList`，晚报专属 `EveningMarketIndexCard|EveningSectorsCard` 由信封 `evening_extras` 驱动。晨/晚报：音频入口 + 结构化洞见，点击音频条进详情页；午间报：盘中研判 summary + 机会/风险对位（schema 2.1；老数据回退段落流），「查看完整报告」跳 agent-report。非交易日/当日无报告自动向前回退最近可用报告（最多 7 天）并标注日期。音频纳入全局播报互斥（podcast store acquireExternal）。`briefing/prototype.vue` 为三 Tab 预览页，同样读真实接口。 |
 | 持仓管理 | `portfolio/index.vue` | 持仓分析 |
 | 事件传导链 | `event-chain/index.vue` | 事件传导链路可视化 |
 | 估值分析 | `valuation/index.vue` | 个股估值 |

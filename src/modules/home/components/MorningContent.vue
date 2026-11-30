@@ -6,17 +6,16 @@
         <view class="briefing-left">
           <view class="briefing-top">
             <text class="briefing-title">今日专属 · {{ briefingTypeLabel }}</text>
-            <text v-if="report?.degraded" class="briefing-degraded">证据不完整</text>
           </view>
           <!-- 有数据时：午间报摘要+关键词，晨/晚报线索数量和简洁摘要；关键词样式统一为短标签 -->
           <template v-if="briefingStatus === 'ready'">
             <!-- 午间报：摘要一行 + 短关键词标签（与晨/晚报一致的紧凑样式） -->
-            <template v-if="briefingType === 'midday' && middayReport">
+            <template v-if="briefingType === 'midday' && card">
               <view class="briefing-clue">
-                <text class="clue-text">{{ middayReport.content.display_report.summary }}</text>
+                <text class="clue-text">{{ card.summary }}</text>
               </view>
-              <view v-if="summaryTags.length" class="briefing-tags">
-                <view v-for="(tag, idx) in summaryTags" :key="idx" class="summary-tag">
+              <view v-if="card.tags.length" class="briefing-tags">
+                <view v-for="(tag, idx) in card.tags" :key="idx" class="summary-tag">
                   <text class="tag-text">{{ tag }}</text>
                 </view>
                 <text class="tags-arrow">›</text>
@@ -24,17 +23,17 @@
             </template>
             <!-- 晨/晚报：保留原有"线索数量 + 短标签"展示 -->
             <template v-else>
-              <view v-if="briefingClueCount > 0" class="briefing-clue">
-                <text class="clue-text">{{ briefingClueCount }}条关键线索需关注</text>
+              <view class="briefing-clue">
+                <text v-if="(card?.clueCount ?? 0) > 0" class="clue-text">
+                  {{ card?.clueCount }}条关键线索需关注
+                </text>
+                <text v-else class="clue-text">暂无关键线索</text>
               </view>
-              <view v-if="briefingClueCount > 0" class="briefing-tags">
-                <view v-for="(tag, idx) in summaryTags" :key="idx" class="summary-tag">
+              <view v-if="card?.tags.length" class="briefing-tags">
+                <view v-for="(tag, idx) in card?.tags ?? []" :key="idx" class="summary-tag">
                   <text class="tag-text">{{ tag }}</text>
                 </view>
                 <text class="tags-arrow">›</text>
-              </view>
-              <view v-else class="briefing-clue">
-                <text class="clue-text">暂无关键线索</text>
               </view>
             </template>
           </template>
@@ -47,9 +46,6 @@
               <text class="btn-icon">◉</text>
               <text class="btn-text">专属播报</text>
             </view>
-            <text v-if="report?.degraded && report.missing_sources.length" class="briefing-missing">
-              缺失来源：{{ report?.missing_sources.join('、') }}
-            </text>
           </view>
         </view>
         <view class="briefing-right">
@@ -198,56 +194,11 @@ const {
   type: briefingType,
   date: briefingDate,
   typeLabel: briefingTypeLabel,
-  summary: briefingSummary,
-  report,
+  card,
   status: briefingStatus,
   loading: briefingLoading,
-  middayReport,
   refresh: briefingRefresh,
 } = useBriefingCard()
-
-/** 大盘归因降级文案判定：后端在归因结论无归因时返回"今日证据不足，未确认主因" */
-function isDowngradedAttribution(text: string): boolean {
-  return /证据不足|未确认主因|暂无明确主因/.test(text)
-}
-
-/**
- * 大盘（归因结论）无归因时，改取市场异象条目结论作为标签来源。
- * 晚报 items：[归因结论 / 市场快照(板块) / 收盘复盘(现象摘要)]，
- * 优先"收盘复盘"（现象摘要，如"今日概念板块集中异动…"）的市场异象关键词，
- * 其次"市场快照"（板块行情），均无则回退首个非归因条目。
- */
-function marketAnomalyText(items: readonly { title?: string; conclusion?: string }[]): string {
-  for (const title of ['收盘复盘', '市场快照']) {
-    const hit = items.find(it => it?.title === title)
-    if (hit?.conclusion) return hit.conclusion
-  }
-  const fallback = items.find(it => it?.title !== '归因结论')
-  return fallback?.conclusion ?? ''
-}
-
-/** 摘要拆分为标签：按标点切割，过滤过长片段（整句），最多3个，每个限12字 */
-const summaryTags = computed(() => {
-  const items = report.value?.items ?? []
-  const head = items[0]
-  const headText = head?.conclusion ?? ''
-  // 大盘无归因（头条为归因结论且降级）时，改用市场异象关键词，不展示降级文案
-  const sourceText =
-    head?.title === '归因结论' && isDowngradedAttribution(headText)
-      ? marketAnomalyText(items)
-      : briefingSummary.value
-  return sourceText
-    .split(/[，,、+。！!？?]/)
-    .map(s => s.trim())
-    .filter(s => s.length > 0 && s.length <= 15)
-    .slice(0, 3)
-    .map(s => s.length > 12 ? s.slice(0, 12) + '…' : s)
-})
-
-/** 线索数量：晨报按 stocks，晚报按 sectors */
-const briefingClueCount = computed(() => {
-  return report.value?.items.length ?? 0
-})
 
 // 卡片描述文案（根据状态）
 function getBriefingDesc(): string {
@@ -533,7 +484,7 @@ onShow(() => {
 })
 
 function goBriefing() {
-  uni.navigateTo({ url: buildBriefingUrl(briefingType.value, briefingDate.value) })
+  uni.navigateTo({ url: buildBriefingUrl(briefingType.value, card.value?.date ?? briefingDate.value) })
 }
 
 function goSectors() {
@@ -639,26 +590,10 @@ function goTrackDetail() {
   margin-top: 6rpx;
 }
 
-.briefing-missing {
-  font-size: 20rpx;
-  color: $warning;
-}
-
 .briefing-title {
   font-size: $font-size-lg;
   font-weight: 600;
   color: $ink;
-}
-
-.briefing-degraded {
-  margin-left: $s-1;
-  padding: 2rpx $s-1;
-  color: $warning;
-  background: $warning-soft;
-  border: 1rpx solid rgba($warning, 0.25);
-  border-radius: $r-xs;
-  font-size: $font-size-xs;
-  line-height: 1.4;
 }
 
 .briefing-clue {

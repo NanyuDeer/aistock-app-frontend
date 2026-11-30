@@ -8,23 +8,31 @@
         <text class="insight-source">板块行情</text>
       </view>
 
-      <!-- 领涨板块 -->
+      <!-- 领涨板块：两列胶囊 -->
       <view v-if="topGainers.length" class="block">
-        <view class="rank-list">
-          <view v-for="s in topGainers" :key="`g-${s.name}`" class="mini-tag">
-            <text class="rank-name">{{ s.name }}</text>
-            <text class="rank-pct up">{{ formatPct(s.pctChange) }}</text>
-          </view>
+        <view class="chip-list">
+          <BriefingChip
+            v-for="s in topGainers"
+            :key="`g-${s.name}`"
+            :label="s.name"
+            :value="formatPct(s.pctChange)"
+            :tone="pctChangeTone(s.pctChange)"
+            span="half"
+          />
         </view>
       </view>
 
-      <!-- 领跌板块 -->
+      <!-- 领跌板块：两列胶囊 -->
       <view v-if="topLosers.length" class="block">
-        <view class="rank-list">
-          <view v-for="s in topLosers" :key="`l-${s.name}`" class="mini-tag">
-            <text class="rank-name">{{ s.name }}</text>
-            <text class="rank-pct down">{{ formatPct(s.pctChange) }}</text>
-          </view>
+        <view class="chip-list">
+          <BriefingChip
+            v-for="s in topLosers"
+            :key="`l-${s.name}`"
+            :label="s.name"
+            :value="formatPct(s.pctChange)"
+            :tone="pctChangeTone(s.pctChange)"
+            span="half"
+          />
         </view>
       </view>
 
@@ -39,8 +47,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { MarketTracePresentation } from '@/modules/analytics/utils/marketTraceReview'
+import { pctChangeTone } from '@/shared/utils/eveningBriefCards'
+import BriefingChip from './BriefingChip.vue'
 
-const props = defineProps<{ presentation: MarketTracePresentation }>()
+const props = defineProps<{
+  /** 只依赖板块排行，避免调用方为一张卡构造完整 MarketTracePresentation */
+  presentation: Pick<MarketTracePresentation, 'sectorRanking'>
+}>()
 
 const topGainers = computed(() => props.presentation.sectorRanking.topGainers)
 const topLosers = computed(() => props.presentation.sectorRanking.topLosers)
@@ -52,8 +65,7 @@ function formatPct(v: number | null): string {
 </script>
 
 <style lang="scss" scoped>
-/* 样式对齐早报 Agent 洞见行：
-   白底 + 圆角 20rpx + 左侧圆角图标 + 标题 + 内容 */
+/* 样式对齐早报 Agent 洞见行 */
 .insight-row {
   display: flex;
   gap: 24rpx;
@@ -114,41 +126,10 @@ function formatPct(v: number | null): string {
   }
 }
 
-/* 板块列表：对齐早报 mini-tag 风格（圆角胶囊 + 浅蓝底） */
-.rank-list {
+.chip-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8rpx;
-}
-
-.mini-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8rpx;
-  font-size: 20rpx;
-  padding: 8rpx 16rpx;
-  border-radius: 999rpx;
-  background: rgba(77, 124, 254, 0.04);
-  color: $primary;
-}
-
-.rank-name {
-  font-size: 22rpx;
-  color: $ink;
-  font-weight: 500;
-}
-
-.rank-pct {
-  font-size: 22rpx;
-  font-weight: 700;
-}
-
-.rank-pct.up {
-  color: #e04545;
-}
-
-.rank-pct.down {
-  color: #2ba84a;
 }
 
 .empty {

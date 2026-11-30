@@ -6,10 +6,16 @@ import { createServer } from 'vite'
 
 const source = readFileSync(new URL('./useBriefingCard.ts', import.meta.url), 'utf8')
 
-test('Brief 卡片使用上海时段和上海日期', () => {
+test('Brief 卡片统一走 briefing.v1 信封与薄投射层', () => {
   assert.match(source, /import \{ shanghaiDateString, shanghaiDateTimeParts \} from '\.\/tradingTime'/)
   assert.match(source, /const \{ hour, minute \} = shanghaiDateTimeParts\(date\)/)
   assert.match(source, /fixedDate \?\? shanghaiDateString\(\)/)
+  assert.match(source, /agentApi\.getBriefing/)
+  assert.match(source, /toBriefingCardModel/)
+  assert.match(source, /fetchBriefingWithFallback/)
+  assert.doesNotMatch(source, /agentApi\.getBrief\b/)
+  assert.doesNotMatch(source, /getReport\('midday'\)/)
+  assert.doesNotMatch(source, /parseBriefingReport|parseMiddayReport/)
 })
 
 test('Brief 卡片在上海早间/午间/晚报时段自动切换类型', async () => {
@@ -30,6 +36,11 @@ test('Brief 卡片在上海早间/午间/晚报时段自动切换类型', async 
     // 15:29 → 午间报；15:30 → 晚报
     assert.equal(module.briefingTypeAtShanghaiTime(new Date('2026-07-24T07:29:00Z')), 'midday')
     assert.equal(module.briefingTypeAtShanghaiTime(new Date('2026-07-24T07:30:00Z')), 'evening')
+    assert.deepEqual(module.SLOT_BY_HOME_TYPE, {
+      morning: 'pre',
+      midday: 'mid',
+      evening: 'post',
+    })
   } finally {
     await server.close()
   }

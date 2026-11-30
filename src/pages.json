@@ -412,6 +412,15 @@
           }
         },
         {
+          "path": "briefing/prototype",
+          "style": {
+            "navigationBarTitleText": "简报打样",
+            "navigationStyle": "custom",
+            "disableScroll": true,
+            "app-plus": { "bounce": "none", "animationType": "slide-in-right", "animationDuration": 250 }
+          }
+        },
+        {
           "path": "briefing-detail/index",
           "style": {
             "navigationBarTitleText": "播报详情",

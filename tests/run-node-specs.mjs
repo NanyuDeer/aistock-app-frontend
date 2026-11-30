@@ -72,9 +72,15 @@ const VITEST_CONFIG = join(REPO, 'vitest.config.ts')
  *    → 采集总数 293 → 303，实测 303/303/0，已知残余失败 0。
  *  2026-11-06（同日补）：节奏页显式 theme / line-placement + RHYTHM_DELTA_UI 影子开关守卫
  *    （index.spec.ts 新增 2 条）→ 采集总数 303 → 305，实测 305/305/0。
+ *  2026-11-22：简报页统一 briefing.v1 信封，index.spec.ts 由 9 条精简为 7 条（-2）；
+ *    同时 getBriefing 空态归一化（{code:0,data:null} 不再被当成有效信封，恢复向最近交易日回退）
+ *    在 agent.spec.ts 新增 1 条（+1）→ 工作区采集总数 305 → 304，实测 304/304/0。
+ *  2026-11-24：展示层统一 briefing.v1 信封，删除旧解析层 4 组 spec（briefingAdapter/briefingReport/
+ *    middayReport/reportCard，-18），新增 briefingCard.spec.ts（+7）→ 采集总数 304 → 293，实测 293/293/0。
+ *  2026-11-25（合并远程）：热门股完整窗口与 source_details 透传回归新增 1 项，
+ *    工作区采集总数 293 → 294，实测 294/294/0。
  *  修改此常量须同时更新本注释说明的"已知残余失败"状态；若 README/项目记忆记录了该基线，需一并同步。 */
-// 2026-11-24：热门股完整窗口与source_details透传回归新增1项，305 → 306。
-const EXPECTED_BASELINE = '306/306/0'
+const EXPECTED_BASELINE = '294/294/0'
 
 /** 递归枚举目录下全部 *.spec.ts（绝对路径） */
 function walkSpecs(dir) {
