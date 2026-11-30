@@ -148,14 +148,11 @@ function fmtPct(v: number): string {
 <style lang="scss" scoped>
 @use '@/shared/styles/variables.scss' as *;
 
+/* 与「溯源」区块同一层级：只有标题 + 内容，不再套一层白卡（避免卡中卡、也避免卡片被撑长） */
 .position-section {
   display: flex;
   flex-direction: column;
   gap: $spacing-sm;
-  padding: $spacing-base;
-  background: $bg-card;
-  border-radius: $r-lg;
-  border: 1rpx solid $border-color-light;
 }
 
 .section-title { font-size: 28rpx; font-weight: 600; color: $text-color-title; }

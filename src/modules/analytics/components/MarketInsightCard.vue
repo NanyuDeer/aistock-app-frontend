@@ -8,11 +8,10 @@
       :time="brief.time"
       :confidence="brief.confidence"
       :show-meta="true"
+      :lines="insightLines"
+      line-placement="after-trace"
       @click="toggle"
     />
-
-    <!-- 局面：不折叠，一眼可见。接口 404/失败时整块不渲染，卡片与线上现状一致 -->
-    <MarketInsightStatusRow v-if="insight" :insight="insight" />
 
     <view v-if="canViewFullReport" class="detail-toggle" @tap="toggle">
       <text class="toggle-text">{{ expanded ? '收起详情' : '展开详情' }}</text>
@@ -46,7 +45,6 @@ import type { MarketTracePresentation } from '@/modules/analytics/utils/marketTr
 import MarketTracePhenomenon from './MarketTracePhenomenon.vue'
 import MarketTraceTimeline from './MarketTraceTimeline.vue'
 import MarketTracePrediction from './MarketTracePrediction.vue'
-import MarketInsightStatusRow from './MarketInsightStatusRow.vue'
 import MarketInsightPosition from './MarketInsightPosition.vue'
 import { marketInsightApi, type MarketInsight } from '@/shared/api/modules/marketInsight'
 
@@ -75,6 +73,21 @@ watch(
   },
   { immediate: true },
 )
+
+/**
+ * 局面作为共享卡的一条「要点行」（位置），矛盾另起一条（提醒，risk 底）。
+ * 用 InsightCard 自带的 lines 机制而不是自定义块 —— 全站洞见卡的样式才会一致。
+ */
+const insightLines = computed(() => {
+  const data = insight.value
+  if (!data) return []
+  const days = data.regime.days <= 1 ? '今天进入' : `第 ${data.regime.days} 天`
+  const lines: Array<{ key: string; text: string; tone?: 'risk' }> = [
+    { key: '位置', text: `${data.regime.label} · ${days}` },
+  ]
+  if (data.conflict) lines.push({ key: '提醒', text: data.conflict, tone: 'risk' })
+  return lines
+})
 
 const brief = computed(
   () => toMarketInsightBrief(props.presentation)!, // props.presentation 为必填非空 prop，函数仅对 null/undefined 输入返回 null，此处恒非空
