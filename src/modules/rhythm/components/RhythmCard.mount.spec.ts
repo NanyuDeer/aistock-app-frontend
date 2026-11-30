@@ -269,3 +269,40 @@ describe('标题第二段：suppressReason 纯映射（spec §4）', () => {
     expect(titleOf(undefined)).toBe('空仓观望')
   })
 })
+
+/**
+ * 反转试探通道展示（2026-11-30 spec §6）。
+ *
+ * 关键语义：`position_kind` 只加标记，不改档位词——档位文案仍是标准阶梯，
+ * 「试探仓」说明的是「这个档位打哪来」，不是新的档位等级。
+ */
+describe('RhythmCard · 反转试探通道标记', () => {
+  it('position_kind=reversal_probe → 显示「试探仓」标记，档位文案不变', () => {
+    const wrapper = mountCard(makeCard({ position_kind: 'reversal_probe' }))
+    const tag = wrapper.find('.rc-probe')
+    expect(tag.exists()).toBe(true)
+    expect(tag.text()).toBe('试探仓')
+    // 档位词仍是标准阶梯，不发明第二套词
+    expect(wrapper.find('.rc-pos-main').exists()).toBe(true)
+  })
+
+  it('旧报告无 position_kind → 不显示标记（不做反推）', () => {
+    const wrapper = mountCard(makeCard({}))
+    expect(wrapper.find('.rc-probe').exists()).toBe(false)
+  })
+
+  it('盘中窗口打开 → 显示提示文案', () => {
+    const wrapper = mountCard(makeCard({
+      intraday_signal: { kind: 'reversal_window_open', text: '盘中加仓窗口已打开（可试 1 档）' },
+    }))
+    expect(wrapper.find('.rc-intraday').exists()).toBe(true)
+    expect(wrapper.text()).toContain('盘中加仓窗口已打开')
+  })
+
+  it('盘中 kind=none → 不渲染提示（不产出噪音）', () => {
+    const wrapper = mountCard(makeCard({
+      intraday_signal: { kind: 'none', text: null },
+    }))
+    expect(wrapper.find('.rc-intraday').exists()).toBe(false)
+  })
+})
