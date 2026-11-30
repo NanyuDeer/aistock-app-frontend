@@ -631,6 +631,18 @@ export interface RhythmCard {
   /** 仓位档位序号 0-4（空/轻/半/重/满）；null/缺失 = 档位不可用 → 灰格 + 「仓位建议暂缺」 */
   position_index?: number | null
   position_band: { min?: number | null; max?: number | null; text: string }
+  /** 档位性质（2026-11-30 新增）：reversal_probe = 反转通道解封，非主线驱动；缺失 = 旧报告 */
+  position_kind?: 'trend' | 'reversal_probe' | null
+  /** 基准日状态（2026-11-30 新增）：lagged = 当日 K 线未到位，档位沿用上一交易日 */
+  basis_status?: 'exact' | 'lagged' | null
+  /** 盘中加仓窗口信号（2026-11-30 新增）：仅 midday/tail 有值，只提示不改档位 */
+  intraday_signal?: { kind: 'reversal_window_open' | 'none'; text: string | null } | null
+  /** 政策催化（2026-11-30 新增）：null = 无事件或旧报告 */
+  policy_catalyst?: {
+    active: boolean
+    hit_date?: string | null
+    headline?: string | null
+  } | null
   phase?: string | null
   phase_evidence?: Record<string, unknown>
   temperature_series: { date: string; score: number }[]

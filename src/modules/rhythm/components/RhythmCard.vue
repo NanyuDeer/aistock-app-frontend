@@ -17,6 +17,13 @@
         </view>
         <text class="rc-pos-main" v-if="card.position_band">{{ card.position_band.text }}</text>
         <text class="rc-pos rc-pos-missing" v-else>仓位建议暂缺</text>
+        <!-- 试探仓标记（2026-11-30 spec §6）：档位由反转通道解封得到，非主线驱动。
+             文案是「试探仓」，不是新档位词——档位本身仍是标准阶梯（半仓/轻仓）。 -->
+        <text class="rc-probe" v-if="card.position_kind === 'reversal_probe'">试探仓</text>
+      </view>
+      <!-- 盘中加仓窗口（spec §5.4）：只提示不改档位，收盘才定档 -->
+      <view class="rc-intraday" v-if="showIntradayWindow">
+        <text class="rc-intraday-text">{{ card.intraday_signal?.text }}</text>
       </view>
       <!-- 「无主线即空仓」：整个仓位系统最反直觉的规则，必须作为 L1 档位的配套说明可见（spec §5.2 / 验收 7） -->
       <view class="rc-rule">
@@ -153,9 +160,15 @@ const props = withDefaults(
 // 档位颜色统一取 shared/utils/rhythmColors.ts 唯一副本（颜色＝建议仓位）；
 // level 已废弃上屏，本卡零引用。情绪周期 / 情绪温度均已从主视觉移除。
 
+// ── 盘中加仓窗口（2026-11-30 spec §5.4）：只提示不改档位，收盘才定档 ──
+// 旧报告无该字段 → false，不渲染（不做任何反推）
+const showIntradayWindow = computed(
+  () => props.card.intraday_signal?.kind === 'reversal_window_open'
+    && !!props.card.intraday_signal?.text,
+)
+
 // ── slot 标注 ──
-const slotLabel = computed(() => {
-  const m: Record<string, string> = { after_close: '收盘后', morning: '盘前', midday: '午间', tail: '尾盘' }
+const slotLabel = computed(() => {  const m: Record<string, string> = { after_close: '收盘后', morning: '盘前', midday: '午间', tail: '尾盘' }
   return m[props.slot] ?? props.slot
 })
 const refreshSlotLabel = computed(() => {
@@ -220,6 +233,18 @@ function candidateText(wp: RhythmWatchPoint): string {
 /* 灰格底上白字不可读：缺失档位用中性墨色 */
 .rc-tier--missing .rc-tier-text { color: $ink-mute; }
 .rc-pos-main { font-size: 44rpx; font-weight: 700; color: $primary; }
+/* 试探仓标记（2026-11-30）：说明档位来自反转通道而非主线，本身不是新档位词 */
+.rc-probe {
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  color: $warning;
+  background: $warning-bg;
+  border: 1rpx solid $warning-soft;
+}
+/* 盘中加仓窗口提示：只提示不改档位，收盘才定档 */
+.rc-intraday { margin-top: 12rpx; }
+.rc-intraday-text { font-size: 24rpx; color: $primary; }
 /* 「无主线即空仓」规则说明：L1 档位旁的可见说明（不是折叠证据区的脚注） */
 .rc-rule { margin-top: 12rpx; }
 .rc-rule-text { font-size: 22rpx; color: $ink-mute; }
