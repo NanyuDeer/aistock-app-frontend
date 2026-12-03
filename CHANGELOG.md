@@ -1,5 +1,22 @@
 # CHANGELOG.md — aistock-app-frontend 变更记录
 
+## [master] 2026-12-03 — 首页悬浮卡叉掉持久化 + 个股异动灰字改「来源 · 日期」
+
+**开发者**: 林晓研
+
+### 改进
+
+- 首页自选股悬浮卡「叉掉」由仅本次会话隐藏改为持久化：`useStockAlerts.ts` 的 `dismissedSymbols` 改为 `dismissedAt`（symbol → 叉掉时刻 ms），写入本地存储新 key `STOCK_ALERT_DISMISSED_AT`（`storage.ts`）；该股票出现比叉掉时刻更新的异动/通知后卡片自动重现；单卡关闭与一键关闭均持久化。
+- 个股洞察弹窗「个股异动」条目灰字由仅日期改为 `eventMetaLine`：消息来源中文标签 + 日期时间（`NotificationInsightModal.vue`，新增 `INFO_SOURCE_LABELS` 映射，未知来源回退原值）。
+
+### 测试与文档
+
+- 新增 `src/shared/utils/useStockAlerts.spec.ts`（7 例：latestNotifyTime / 叉掉持久化 / 模拟重启仍隐藏 / 新通知重现 / 新异动重现 / 一键关闭全部持久）；`vitest.config.ts` 登记该 spec；`FloatingStockAlertCards.spec.ts` 同步断言。
+- `AGENTS.md`：悬浮卡与洞察弹窗文档口径同步。
+- 验证：`useStockAlerts.spec.ts + FloatingStockAlertCards.spec.ts` 21 passed；`npx vue-tsc --noEmit` exit 0；真实 H5 页面实测（一键关闭→刷新不再出现、灰字显示「东方财富 · 2026-11-13 17:34」）PASS。
+
+---
+
 ## [master] 2026-11-29 — 事件详情反证上屏（C13 judgment）
 
 **开发者**: Aria
