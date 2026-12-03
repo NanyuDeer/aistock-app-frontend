@@ -79,8 +79,10 @@ const VITEST_CONFIG = join(REPO, 'vitest.config.ts')
  *    middayReport/reportCard，-18），新增 briefingCard.spec.ts（+7）→ 采集总数 304 → 293，实测 293/293/0。
  *  2026-11-25（合并远程）：热门股完整窗口与 source_details 透传回归新增 1 项，
  *    工作区采集总数 293 → 294，实测 294/294/0。
+ *  2026-12-04（合并 #173 后校准）：briefing.v1 信封等提交带来的 node:test 新增未同步常量，
+ *    采集总数 294 → 300，实测 300/300/0（vitest 风格 spec 仍排除）。
  *  修改此常量须同时更新本注释说明的"已知残余失败"状态；若 README/项目记忆记录了该基线，需一并同步。 */
-const EXPECTED_BASELINE = '294/294/0'
+const EXPECTED_BASELINE = '300/300/0'
 
 /** 递归枚举目录下全部 *.spec.ts（绝对路径） */
 function walkSpecs(dir) {
