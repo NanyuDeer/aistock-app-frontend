@@ -33,6 +33,9 @@ vi.mock('@/shared/api/modules/agent', () => ({ agentApi: agentApiMock }))
 const predictionApiMock = vi.hoisted(() => ({ list: vi.fn() }))
 vi.mock('@/shared/api/modules/prediction', () => ({ predictionApi: predictionApiMock }))
 
+const marketInsightApiMock = vi.hoisted(() => ({ get: vi.fn() }))
+vi.mock('@/shared/api/modules/marketInsight', () => ({ marketInsightApi: marketInsightApiMock }))
+
 const chainApiMock = vi.hoisted(() => ({ fetchAttributionChain: vi.fn() }))
 vi.mock('@/shared/api/modules/attributionChain', () => chainApiMock)
 
@@ -157,6 +160,7 @@ beforeEach(() => {
   // 保留 sector-insight 桩：若页面还在拉它，第 1 条用例会失败（负向护栏）
   agentApiMock.getSectorInsight.mockResolvedValue({ date: DATE, hasData: true, candidates: [] })
   predictionApiMock.list.mockResolvedValue({ items: [] })
+  marketInsightApiMock.get.mockResolvedValue(null)
   chainApiMock.fetchAttributionChain.mockResolvedValue(chainFixture)
 })
 
@@ -270,6 +274,31 @@ describe('市场洞见页：切日精确匹配与回退标注（S12/M3）', () =
   const TARGET = '2026-09-15'
   const EARLIER = '2026-09-14'
 
+  /** 位置（研判层）最小夹具：MarketInsightPosition 只用 metrics/baseline/invalidation/degraded */
+  const insightFixture = {
+    date: TARGET,
+    phenomenon: '指数弱势震荡',
+    position: { breadth: '', vol: '', margin: '', summary: '' },
+    regime: { id: 'range', label: '弱势震荡', meaning: '', days: 2 },
+    shift: null,
+    conflict: null,
+    baseline: [],
+    constraint: '',
+    invalidation: ['成交额跌破 8000 亿'],
+    metrics: {
+      up_ratio: 0.42,
+      limit_up: 20,
+      limit_down: 5,
+      traded: 4800,
+      ew_ret: -0.3,
+      purge_drawdown: -0.12,
+      purge_days: 15,
+      buckets: { breadth: 1, vol: 1, margin: 2 },
+    },
+    degraded: [],
+    spec_version: '1.0',
+  }
+
   it('手动切日（strict）目标日无报告 →「该日无复盘报告」，不回退、不标「最近可用」', async () => {
     agentApiMock.getPreviousTradingDay.mockResolvedValue(TARGET)
     // 后端 review 查询的静默回退：请求目标日也返回更早一日的 completed 报告
@@ -294,5 +323,16 @@ describe('市场洞见页：切日精确匹配与回退标注（S12/M3）', () =
 
     expect(wrapper.find('.date-label-text').text()).toBe(EARLIER)
     expect(wrapper.text()).toContain('（最近可用）')
+  })
+
+  it('复盘缺失（presentation 为空）但位置数据可用 → 仍渲染位置卡，且不出现整页 error', async () => {
+    agentApiMock.getMarketTraceReview.mockResolvedValue(null)
+    marketInsightApiMock.get.mockResolvedValue(insightFixture)
+
+    const wrapper = await mountPage()
+
+    expect(wrapper.find('.error-state').exists()).toBe(false)
+    expect(wrapper.find('.position-section').exists()).toBe(true)
+    expect(wrapper.find('.position-section .section-title').text()).toBe('位置')
   })
 })

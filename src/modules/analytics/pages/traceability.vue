@@ -66,6 +66,12 @@
              「看该板块预判 →」→ 同日**撤掉**（链分支不挂预判入口，板块详情页从板块四环页/风口页进入）。 -->
       </view>
 
+      <!-- 位置（研判层）与复盘报告解耦：报告缺失/生成中但位置数据可用时仍独立展示，
+           避免"复盘没了 = 位置也没了"（位置数据按导航目标日拉取，见 loadPositionInsight） -->
+      <view v-if="!presentation && insight" class="position-standalone">
+        <MarketInsightPosition :insight="insight" />
+      </view>
+
       <!-- 日期切换（放在 footer 插槽，固定在底部不依赖 scroll-view 滚动） -->
       <template #footer>
         <view class="date-nav">
@@ -95,6 +101,8 @@ import { traceDateCandidates } from '@/shared/utils/traceDate'
 import SvgIcon from '@/shared/components/SvgIcon.vue'
 import { toMarketTracePresentation, type MarketTracePresentation } from '@/modules/analytics/utils/marketTraceReview'
 import MarketInsightCard from '@/modules/analytics/components/MarketInsightCard.vue'
+import MarketInsightPosition from '@/modules/analytics/components/MarketInsightPosition.vue'
+import { marketInsightApi, type MarketInsight } from '@/shared/api/modules/marketInsight'
 import AttributionChainView from '@/shared/components/AttributionChainView.vue'
 import { fetchAttributionChain, type AttributionChain } from '@/shared/api/modules/attributionChain'
 import { toReasonStages, type ReasonStageRow } from '@/shared/utils/sectorInsight'
@@ -110,6 +118,9 @@ const strictFailed = ref(false)
 /** 展示的是回退后的报告（报告日期 ≠ 请求日）：日期标签标注「（最近可用）」 */
 const fellBack = ref(false)
 
+/** 复盘报告缺失/生成中时独立展示的位置（研判层）数据 */
+const insight = ref<MarketInsight | null>(null)
+
 /** 当前实际展示报告的日期（回退后为上一交易日） */
 const displayedDate = ref('')
 
@@ -123,6 +134,7 @@ async function fetchData(strictTarget?: string) {
   reportAvailability.value = null
   strictFailed.value = false
   fellBack.value = false
+  insight.value = null
 
   try {
     // strictTarget 提供时严格只看该日（切日不回退）；否则从 date 起向前回退找最近 completed（进入页面/轮询默认体验）
@@ -146,7 +158,7 @@ async function fetchData(strictTarget?: string) {
         if (strictTarget && record.report_date !== strictTarget) {
           strictFailed.value = true
           reportAvailability.value = 'failed'
-          return
+          break
         }
         const model = toMarketTracePresentation(record, cdate, predResp.ok ? (predResp.r?.items?.[0] ?? null) : null)
         if (model) {
@@ -163,27 +175,46 @@ async function fetchData(strictTarget?: string) {
         error.value = true
         return
       }
-      // 严格目标模式：目标日无 completed 报告即结束，不回退到更早日期
-      if (strictTarget) {
-        strictFailed.value = true
-        reportAvailability.value = 'failed'
-        return
-      }
       // 记录是否处于"生成中"（queued/processing）——仅当全候选都非 completed 时用
       if (record && (record.status === 'queued' || record.status === 'processing')) {
         reportAvailability.value = 'pending'
+      }
+      // 严格目标模式：目标日无 completed 报告即结束，不回退到更早日期；
+      // 生成中优先显示「复盘报告生成中」，只有非生成中才判为「该日无复盘报告」
+      if (strictTarget) {
+        if (!reportAvailability.value) {
+          strictFailed.value = true
+          reportAvailability.value = 'failed'
+        }
+        break
       }
       // 其余（null / failed / pending）：继续向前回退到更早日期
     }
 
     // 没有任何 completed 报告：pending（存在生成中）/ failed
     if (!reportAvailability.value) reportAvailability.value = 'failed'
+
+    // 复盘缺失/生成中：位置（研判层）按导航目标日独立拉取，避免"复盘没了 = 位置也没了"
+    await loadPositionInsight(date.value)
   } catch (err: unknown) {
     // getMarketTraceReview 抛错（网络/401/服务器）：报告拉取失败非"日期不存在"，停止回退并走整页 error
     console.error('Failed to fetch market trace review:', err)
     error.value = true
   } finally {
     loading.value = false
+  }
+}
+
+/**
+ * 拉取位置（研判层）数据：仅在复盘报告不可用（缺失/生成中）时调用，按导航目标日取；
+ * 无数据（接口 404）/失败静默置空，不影响复盘空态本身。
+ */
+async function loadPositionInsight(d: string) {
+  if (!d) return
+  try {
+    insight.value = await marketInsightApi.get(d)
+  } catch {
+    insight.value = null
   }
 }
 
@@ -335,6 +366,11 @@ onUnload(stopRefreshTimer)
 .date-label-fallback {
   font-size: $font-size-xs;
   color: $ink-mute;
+}
+
+/* 复盘缺失时独立展示的位置区：左右留白与 MarketInsightCard 一致 */
+.position-standalone {
+  padding: 0 $spacing-base $spacing-base;
 }
 
 /* 底部日期切换（对齐 agent-report.vue 的 date-nav） */
