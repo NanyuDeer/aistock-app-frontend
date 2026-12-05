@@ -1,5 +1,24 @@
 # CHANGELOG.md — aistock-app-frontend 变更记录
 
+## [feat/review-rerun-page] 2026-12-05 — 交易复盘新旧链回放对照页（G13）
+
+**开发者**: Aria
+
+### 新增
+
+- 交易复盘页 `pages-sub-app/review/index.vue` 由占位实现改为只读回放对照：按日期展示旧链/新链的 status、主因、候选数、证据数、回改次数、摘要，以及现象发现变化（before → after · primary）。
+- 新增 `shared/api/modules/review.ts`（`reviewRerunApi.list/getByDate`，类型 `ReviewRerunItem`/`ReviewRerunArm`），只读 `/api/agent/review-rerun[/:date]`。
+- 个人中心菜单新增「交易复盘」入口（自选股 → 事件关注 → 交易复盘 → 账号与安全 …）。
+- 展示映射抽到 `pages-sub-app/review/display.ts`（状态/主因/现象文案），未知值与空值不显示空白。
+
+### 测试与文档
+
+- 新增 `src/pages-sub-app/review/display.spec.ts`（3 例：状态空值/未知值、主因空值与中文映射、现象变化）；已在 `vitest.config.ts` 登记。
+- 验证：`npx vitest run src/pages-sub-app/review/display.spec.ts` 3 passed；`pnpm type-check` exit 0。
+- `AGENTS.md` / `modules/user/AGENTS.md` 同步页面、API 模块与菜单顺序。
+
+---
+
 ## [master] 2026-12-03 — 首页悬浮卡叉掉持久化 + 个股异动灰字改「来源 · 日期」
 
 **开发者**: 林晓研

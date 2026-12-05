@@ -117,6 +117,8 @@ export default defineConfig({
       // 画像自动挖掘一期 Task 8：画像 API 契约 + 设置页偏好编辑入口
       'src/shared/api/modules/profile.spec.ts',
       'src/modules/user/pages/profile.spec.ts',
+      // G13：交易复盘新旧链对照页的状态/主因/现象文案映射
+      'src/pages-sub-app/review/display.spec.ts',
     ],
   },
 })

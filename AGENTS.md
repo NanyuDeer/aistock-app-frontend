@@ -118,7 +118,7 @@ AiStock App 前端，基于 uni-app + Vue 3 + TypeScript，一套代码覆盖 Ap
 | 持仓管理 | `portfolio/index.vue` | 持仓分析 |
 | 事件传导链 | `event-chain/index.vue` | 事件传导链路可视化 |
 | 估值分析 | `valuation/index.vue` | 个股估值 |
-| 交易复盘 | `review/index.vue` | 复盘归因 |
+| 交易复盘 | `review/index.vue` | 新旧链回放对照（G13，只读 `review_rerun`）：日期、现象变化、旧链/新链 status/主因/候选数/证据数/回改次数/摘要；入口在个人中心「交易复盘」。**不得读/覆盖当日生产 review 行** |
 | AI 对话 | `chat/index.vue` | App 专属 AI 对话（含 AI 思考过程卡片 ReasoningCard，P3-fix；流式过程实时思考链渲染 `streamingReasoning`，P3-fix-2；标题旁「会话」入口 + onLoad 自动建会话 + 首次用户消息 fire-and-forget upsert，P9） |
 | 会话管理 | `chat/sessions.vue` | 会话列表页（P9，pages.json 注册于 chat/index 后）：新建/切换/删除 + 相对时间 + 当前会话高亮 + 空态；仅登录时 onShow 拉 server 列表合并（`syncSessionsFromServer`） |
 
@@ -392,6 +392,7 @@ import Card from '@/shared/components/Card.vue'
 | `news.ts` | 新闻资讯 | `/api/news/*` |
 | `portfolio.ts` | 持仓管理 | `/api/portfolio/*` |
 | `prediction.ts` | 历史预测跟踪（B2.1：列表+统计/详情） | `/api/predictions`、`/api/predictions/:id` |
+| `review.ts` | **review 新旧链回放对照（G13）**：`reviewRerunApi.list(limit)` / `getByDate(date)`；类型 `ReviewRerunItem`/`ReviewRerunArm`；只读 `review_rerun`，不读/不覆盖当日 review | `/api/agent/review-rerun[/:date]` |
 | `push.ts` | 推送 | `/api/push/*` |
 | `stock.ts` | 股票行情 | `/api/cn/stock-quote/*` |
 | `stockTrace.ts` | 自选股尾盘价格异动归因（stocktrace 完整链路）；`StockTraceEvent.primary_cause`（`string \| null`）为 LLM 生成的 ≤20 字简短主因短语，列表/卡片展示"主因：xxx"用，无归因结果为 `null` | `/api/cn/favorites/movements*` |
