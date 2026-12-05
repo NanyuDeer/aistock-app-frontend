@@ -31,15 +31,16 @@
       <!-- 预判（forecast 强相关；组件自带「影响持续性预判」标题，prediction 为空时不渲染） -->
       <MarketTracePrediction v-if="presentation.prediction" :prediction="presentation.prediction" />
 
-      <!-- 位置（研判层）：三行格子图 + 历史区间 + 失效条件 -->
+      <!-- 位置（研判层）：三行格子图 + 历史区间 + 失效条件；位置卡独立渲染，不依赖复盘 presentation -->
       <MarketInsightPosition v-if="insight" :insight="insight" />
+      <EmptyState v-else-if="!presentation" text="位置数据暂不可用" />
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { InsightCard } from '@/shared/components'
+import { InsightCard, EmptyState } from '@/shared/components'
 import { toMarketInsightBrief } from '@/modules/analytics/utils/marketInsightBrief'
 import type { MarketTracePresentation } from '@/modules/analytics/utils/marketTraceReview'
 import MarketTracePhenomenon from './MarketTracePhenomenon.vue'

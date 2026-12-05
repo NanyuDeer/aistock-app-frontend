@@ -5,6 +5,7 @@
         <view class="header-right-actions">
           <view v-if="displayedDate" class="date-label">
             <text class="date-label-text">{{ displayedDate }}</text>
+            <text v-if="fellBack" class="date-label-fallback">（最近可用）</text>
           </view>
           <view class="history-btn" @tap="goPredictionHistory">
             <text class="history-btn-text">预测验证</text>
@@ -27,8 +28,8 @@
 
       <EmptyState
         v-else-if="reportAvailability === 'failed'"
-        title="暂无可用的复盘报告"
-        description="当前最新复盘报告未能完成，请等待后续报告"
+        :title="strictFailed ? '该日无复盘报告' : '暂无可用的复盘报告'"
+        :description="strictFailed ? '该日没有已完成的复盘报告，可切换前后交易日查看' : '当前最新复盘报告未能完成，请等待后续报告'"
       />
 
       <EmptyState v-else-if="!presentation" text="当日暂无已完成复盘报告" />
@@ -103,6 +104,12 @@ const error = ref(false)
 const presentation = ref<MarketTracePresentation | null>(null)
 const reportAvailability = ref<'pending' | 'failed' | null>(null)
 
+/** 严格切日（手动切换）未命中目标日复盘报告：该日无报告，不回退 */
+const strictFailed = ref(false)
+
+/** 展示的是回退后的报告（报告日期 ≠ 请求日）：日期标签标注「（最近可用）」 */
+const fellBack = ref(false)
+
 /** 当前实际展示报告的日期（回退后为上一交易日） */
 const displayedDate = ref('')
 
@@ -114,6 +121,8 @@ async function fetchData(strictTarget?: string) {
   error.value = false
   presentation.value = null
   reportAvailability.value = null
+  strictFailed.value = false
+  fellBack.value = false
 
   try {
     // strictTarget 提供时严格只看该日（切日不回退）；否则从 date 起向前回退找最近 completed（进入页面/轮询默认体验）
@@ -132,10 +141,19 @@ async function fetchData(strictTarget?: string) {
 
       // 找到已完成报告：采用该日期，并透传 prediction 供预判块展示
       if (record && record.status === 'completed') {
+        // 严格目标模式：只接受报告日期恰为目标日（后端 review 查询遇到无报告日会静默回退到更早报告，
+        // 若不比对日期，"切到某天"会静默看到另一天的复盘）
+        if (strictTarget && record.report_date !== strictTarget) {
+          strictFailed.value = true
+          reportAvailability.value = 'failed'
+          return
+        }
         const model = toMarketTracePresentation(record, cdate, predResp.ok ? (predResp.r?.items?.[0] ?? null) : null)
         if (model) {
           // 采用报告真实日期展示（请求日无报告时后端回退到最近可用报告，标签跟随真实日期）
           displayedDate.value = record.report_date
+          // 非严格模式（进入页面/轮询）允许回退，但报告日期与请求日不一致时须在日期标签标注「（最近可用）」
+          fellBack.value = record.report_date !== (strictTarget ?? date.value)
           // 清除此前候选日残留的 'pending'，确保已采用的历史报告正常展示
           reportAvailability.value = null
           presentation.value = model
@@ -145,14 +163,15 @@ async function fetchData(strictTarget?: string) {
         error.value = true
         return
       }
+      // 严格目标模式：目标日无 completed 报告即结束，不回退到更早日期
+      if (strictTarget) {
+        strictFailed.value = true
+        reportAvailability.value = 'failed'
+        return
+      }
       // 记录是否处于"生成中"（queued/processing）——仅当全候选都非 completed 时用
       if (record && (record.status === 'queued' || record.status === 'processing')) {
         reportAvailability.value = 'pending'
-      }
-      // 严格目标模式：该日无 completed 即结束，不回退到更早日期
-      if (strictTarget) {
-        if (!reportAvailability.value) reportAvailability.value = 'failed'
-        return
       }
       // 其余（null / failed / pending）：继续向前回退到更早日期
     }
@@ -311,6 +330,11 @@ onUnload(stopRefreshTimer)
   font-size: $font-size-sm;
   color: $text-color-secondary;
   font-weight: 500;
+}
+
+.date-label-fallback {
+  font-size: $font-size-xs;
+  color: $ink-mute;
 }
 
 /* 底部日期切换（对齐 agent-report.vue 的 date-nav） */

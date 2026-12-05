@@ -74,7 +74,12 @@ vi.mock('@/shared/components/SvgIcon.vue', () => ({
 // barrel 桩：挂载页的 LoadingState/EmptyState 等走此入口
 vi.mock('@/shared/components', () => ({
   LoadingState: { name: 'LoadingState', props: ['size', 'text', 'layout'], template: '<view class="loading-stub" />' },
-  EmptyState: { name: 'EmptyState', props: ['title', 'description', 'text', 'icon'], template: '<view class="empty-stub" />' },
+  // 渲染 title/text/description：切日空态断言依赖文案出现在 DOM 中
+  EmptyState: {
+    name: 'EmptyState',
+    props: ['title', 'description', 'text', 'icon'],
+    template: '<view class="empty-stub">{{ title }}{{ text }}{{ description }}</view>',
+  },
   Button: { name: 'Button', props: ['size'], template: '<view class="btn-stub"><slot /></view>' },
   Card: { name: 'Card', props: ['title', 'subtitle'], template: '<view class="card-stub"><slot /></view>' },
 }))
@@ -258,5 +263,36 @@ describe('市场洞见页：主因板块区块并入大盘归因链（2026-09-18
     expect(uniMock.navigateTo).toHaveBeenCalledWith({
       url: `/modules/market/pages/sector-loop?date=${encodeURIComponent(DATE)}`,
     })
+  })
+})
+
+describe('市场洞见页：切日精确匹配与回退标注（S12/M3）', () => {
+  const TARGET = '2026-09-15'
+  const EARLIER = '2026-09-14'
+
+  it('手动切日（strict）目标日无报告 →「该日无复盘报告」，不回退、不标「最近可用」', async () => {
+    agentApiMock.getPreviousTradingDay.mockResolvedValue(TARGET)
+    // 后端 review 查询的静默回退：请求目标日也返回更早一日的 completed 报告
+    agentApiMock.getMarketTraceReview.mockResolvedValue({ report_date: EARLIER, status: 'completed' })
+
+    const wrapper = await mountPage()
+    // 首屏（非 strict）允许回退并标注
+    expect(wrapper.text()).toContain('（最近可用）')
+
+    await wrapper.findAll('.date-btn')[0]!.trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('该日无复盘报告')
+    expect(wrapper.text()).not.toContain('（最近可用）')
+  })
+
+  it('非 strict（进入页面/轮询）回退到最近可用报告 → 日期标签标明「（最近可用）」', async () => {
+    agentApiMock.getMarketTraceReview.mockResolvedValue({ report_date: EARLIER, status: 'completed' })
+
+    const wrapper = await mountPage()
+
+    expect(wrapper.find('.date-label-text').text()).toBe(EARLIER)
+    expect(wrapper.text()).toContain('（最近可用）')
   })
 })
