@@ -98,6 +98,8 @@ export default defineConfig({
       // 节奏卡溯源/变奏/折叠账本的条件渲染语义（无则整块消失 / 超限截断 / missing 显式标注）
       // 需真实挂载才能证明「DOM 中确实没有空壳」，源码正则无法覆盖。
       'src/modules/rhythm/components/RhythmCard.mount.spec.ts',
+      // 盘中主线快照刷新账本行（不改变继承仓位）：纯函数语义
+      'src/modules/rhythm/utils/rhythmLedger.spec.ts',
       'src/modules/fear-greed/utils/fgRhythmSummary.spec.ts',
       'src/modules/fear-greed/utils/fgRhythmGate.spec.ts',
       'src/modules/fear-greed/pages/index.spec.ts',

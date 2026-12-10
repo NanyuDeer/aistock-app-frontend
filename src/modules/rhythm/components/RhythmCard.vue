@@ -54,11 +54,11 @@
     <!-- 折叠仓位账本（spec §5.2）：默认收起；missing 项显示「数据不可用」，不得隐藏该行 -->
     <view class="rc-ledger" v-if="ledger">
       <view class="rc-ledger-head" @tap="ledgerExpanded = !ledgerExpanded">
-        <text v-if="!ledgerExpanded">展开依据 · 仓位账本（{{ ledgerItems.length }} 项输入）</text>
+        <text v-if="!ledgerExpanded">展开依据 · 仓位账本（{{ displayLedgerItems.length }} 项输入）</text>
         <text v-else>收起依据 · 仓位账本</text>
       </view>
       <view class="rc-ledger-body" v-if="ledgerExpanded">
-        <view class="rc-ledger-item" v-for="item in ledgerItems" :key="item.key" :class="{ 'rc-ledger-item--missing': item.status === 'missing' }">
+        <view class="rc-ledger-item" v-for="item in displayLedgerItems" :key="item.key" :class="{ 'rc-ledger-item--missing': item.status === 'missing' }">
           <text class="rc-ledger-judge">{{ item.judgement }}</text>
           <text class="rc-ledger-value">{{ item.value_text }}</text>
           <!-- missing 项显式标注（spec §8「禁止用默认值伪装成中性」）：行不隐藏、value_text 原样保留，
@@ -141,6 +141,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { groupEventWindow } from '../utils/rhythmEventWindow'
+import { mergeMainlineSnapshot } from '../utils/rhythmLedger'
 import { positionColor, positionShort } from '@/shared/utils/rhythmColors'
 import type { RhythmCard as RhythmCardData, RhythmWatchPoint } from '@/shared/api/modules/agent'
 
@@ -200,6 +201,15 @@ const watchPoints = computed(() => (ledger.value?.watch_points ?? []).slice(0, 3
 /** 双闸同时阻塞（闸门 + 无主线）：任一解除都不足以升档，块头须显式提示 */
 const doubleBlocked = computed(() => ledger.value?.gate_blocked === true && ledger.value.mainline_state === 'none')
 const ledgerItems = computed(() => ledger.value?.items ?? [])
+/** 盘中主线刷新（2026-12-10）：继承账本可能仍是收盘定档时的「数据不可用」，
+ *  用本卡 mainline_snapshot 刷新主线行文案；仓位不改（effect 里注明）。 */
+const displayLedgerItems = computed(() =>
+  mergeMainlineSnapshot(
+    ledgerItems.value,
+    ledger.value?.mainline_state,
+    props.card.mainline_snapshot,
+  ),
+)
 const ledgerExpanded = ref(false)
 /** 候选池并列展示（名称 + 超额原样，不做格式化、不推算间距） */
 function candidateText(wp: RhythmWatchPoint): string {

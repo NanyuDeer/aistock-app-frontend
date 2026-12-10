@@ -553,6 +553,17 @@ export interface RhythmLedgerItem {
   status: RhythmLedgerItemStatus
 }
 
+/** 主线事实快照（`rhythm_card.mainline_snapshot`）：本卡用最新数据重算的主线，
+ *  与继承账本的 `mainline_state` 可能不同（收盘定档时板块日线未更新 → unavailable，
+ *  盘中补到数据后快照变 established/none）。前端只在两者不一致时用它刷新主线行文案，
+ *  **不改继承仓位**（仓位仍按收盘定档结论）。 */
+export interface RhythmMainlineSnapshot {
+  name?: string | null
+  excess?: number | null
+  strength?: 'strong' | 'weak' | null
+  state?: 'established' | 'none' | 'unavailable' | null
+}
+
 /** 变奏观察点候选池条目（仅 mainline 项携带，按超额降序，最多 3 个） */
 export interface RhythmWatchPointCandidate {
   name: string
@@ -689,6 +700,9 @@ export interface RhythmCard {
   delta?: RhythmDelta | null
   /** 变更一句话（后端已过文案校验；缺失时前端不渲染变更行） */
   delta_narrative?: string | null
+  /** 本卡主线事实快照（2026-12 接线）：与继承账本的 mainline_state 不一致时，
+   *  前端用它刷新主线行文案并注明「仓位仍按收盘定档结论」，不改档位。 */
+  mainline_snapshot?: RhythmMainlineSnapshot | null
 }
 export interface RhythmMasterContent {
   /** @deprecated 节奏大师不产双层 schema（spec §5.9 登记废止 08-29 的 2.0 要求）；该槽为历史契约遗留，勿新增消费方 */

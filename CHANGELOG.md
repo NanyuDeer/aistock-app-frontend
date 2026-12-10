@@ -1,5 +1,23 @@
 # CHANGELOG.md — aistock-app-frontend 变更记录
 
+## [master] 2026-12-10 — 节奏大师盘中主线账本刷新
+
+**开发者**: Aria
+
+### 新增
+
+- `RhythmCard` 消费 `mainline_snapshot`（后端 morning/midday/tail 当日重算的主线结论）：与继承账本的 `mainline_state` 不一致时刷新账本主线行展示，并标注「（盘中已更新；仓位仍按收盘定档结论）」；`final_index`（仓位档位）不变，避免盘中结论覆盖收盘定档。
+- 新增 `src/modules/rhythm/utils/rhythmLedger.ts`（`mergeMainlineSnapshot` 纯函数）与 `rhythmLedger.spec.ts`（vitest，已加入 `vitest.config.ts` 白名单）。
+- `src/shared/api/modules/agent.ts`：`RhythmCard` 新增 `mainline_snapshot?: RhythmMainlineSnapshot | null` 类型。
+
+### 测试与文档
+
+- `RhythmCard.mount.spec.ts` 新增挂载用例：账本 `unavailable` + 快照 `established 半导体` → 主线行显示「半导体（成立·强）」「盘中已更新」，不再显示「数据不可用」。
+- 验证：`npx vitest run src/modules/rhythm/utils/rhythmLedger.spec.ts` 5 passed；`npx vitest run src/modules/rhythm/components/RhythmCard.mount.spec.ts` 22 passed；`pnpm type-check` exit 0。
+- `modules/rhythm/AGENTS.md` 同步 `mainline_snapshot` 渲染契约与 `rhythmLedger.ts` 说明。
+
+---
+
 ## [feat/review-rerun-page] 2026-12-05 — 交易复盘新旧链回放对照页（G13）
 
 **开发者**: Aria
