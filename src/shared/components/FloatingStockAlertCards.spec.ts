@@ -35,6 +35,7 @@ function makeCard(symbol: string, stockName: string): StockAlertCard {
     totalCount: 1,
     unreadCount: 1,
     sortTime: 1,
+    latestNotifyTime: 1,
   }
 }
 

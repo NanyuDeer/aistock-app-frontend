@@ -77,7 +77,7 @@ export default defineConfig({
       'src/shared/components/NotificationDropdown.spec.ts',
       'src/shared/utils/floatingEngine.spec.ts',
       'src/shared/utils/cardStackSwipe.spec.ts',
-      'src/shared/utils/middayReport.spec.ts',
+      'src/shared/utils/useStockAlerts.spec.ts',
       'src/modules/favorites/components/InsightDetailLayout.spec.ts',
       'src/modules/favorites/pages/monitor.spec.ts',
       'src/modules/favorites/pages/insight.mount.spec.ts',
@@ -102,6 +102,8 @@ export default defineConfig({
       'src/modules/rhythm/components/RhythmInsightSummary.mount.spec.ts',
       // 任务 5：用实际详情 JSON 夹具验证 FA-1～FA-7（四态/压档/日期/旧报告）
       'src/modules/rhythm/components/RhythmAcceptance.fromDetailJson.spec.ts',
+      // 盘中主线快照刷新账本行（不改变继承仓位）：纯函数语义
+      'src/modules/rhythm/utils/rhythmLedger.spec.ts',
       'src/modules/fear-greed/utils/fgRhythmSummary.spec.ts',
       'src/modules/fear-greed/utils/fgRhythmGate.spec.ts',
       'src/modules/fear-greed/pages/index.spec.ts',
@@ -121,6 +123,8 @@ export default defineConfig({
       // 画像自动挖掘一期 Task 8：画像 API 契约 + 设置页偏好编辑入口
       'src/shared/api/modules/profile.spec.ts',
       'src/modules/user/pages/profile.spec.ts',
+      // G13：交易复盘新旧链对照页的状态/主因/现象文案映射
+      'src/pages-sub-app/review/display.spec.ts',
     ],
   },
 })

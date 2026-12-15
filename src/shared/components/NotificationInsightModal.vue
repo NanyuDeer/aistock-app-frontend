@@ -87,7 +87,7 @@
                   <view :class="['event-dot', evt.change_type || evt.cycle || 'default']" />
                   <view class="event-content">
                     <text class="event-title">{{ evt.summary || evt.title || evt.change_type_name || '异动' }}</text>
-                    <text v-if="evt.event_time || evt.event_time_display" class="event-time">{{ formatMaybeTime(evt.event_time_display || evt.event_time) }}</text>
+                    <text v-if="evt.source || evt.event_time || evt.event_time_display" class="event-time">{{ eventMetaLine(evt) }}</text>
                   </view>
                 </view>
               </view>
@@ -313,6 +313,21 @@ function formatMaybeTime(value?: string | Date) {
   if (!value) return ''
   const text = String(value)
   return /^\d{4}-\d{2}-\d{2}T/.test(text) ? formatShanghaiDateTime(text) : text
+}
+
+/** 资讯来源 → 中文标签（后端 source 目前仅 eastmoney，未知来源回退原值；新增来源在此补映射） */
+const INFO_SOURCE_LABELS: Record<string, string> = {
+  eastmoney: '东方财富',
+  cls: '财联社',
+  sina: '新浪财经',
+  ths: '同花顺',
+}
+
+/** 个股异动条目灰字行：消息来源 · 日期时间（缺一侧时只展示另一侧） */
+function eventMetaLine(evt: any): string {
+  const source = evt?.source ? (INFO_SOURCE_LABELS[String(evt.source)] || String(evt.source)) : ''
+  const time = formatMaybeTime(evt?.event_time_display || evt?.event_time)
+  return source && time ? `${source} · ${time}` : source || time
 }
 
 function fmtShortDate(value?: string | Date) {

@@ -106,8 +106,66 @@ test('详情透传 source_name 与 event_type', () => {
   assert.equal(detail.event.sourceName, '财联社')
 })
 
-// ── 重要程度星级：由 chain_summary 最大 impactStrength 映射（0~1 → 1~5 星） ──
+// ── 事件判断：反证 / 置信度 ──
 
+test('详情含 event_judgment 时映射反证与置信度', () => {
+  const detail = adaptEventDetail({
+    id: 1, report_type: 'event_conduction', report_date: '2026-11-29', user_id: '',
+    content: {
+      eventId: 'j1', title: '标题', source: '', publishTime: '', event: '',
+      analysis_reports: {
+        event_judgment: {
+          primary_cause: '降息利好银行',
+          confidence: 'high',
+          counter_points: ['银行息差收窄', ''],
+          counter_note: '但需观察资产质量',
+        },
+      },
+    },
+    data_source: '', status: 'completed', generation_time_ms: 0, model_version: '', created_at: '',
+  })
+  assert.equal(detail.eventJudgment?.primary_cause, '降息利好银行')
+  assert.equal(detail.eventJudgment?.confidence, 'high')
+  assert.deepEqual(detail.eventJudgment?.counter_points, ['银行息差收窄'])
+  assert.equal(detail.eventJudgment?.counter_note, '但需观察资产质量')
+})
+
+test('详情仅有 event_transmission_counter 时回退映射，主因回退投资结论', () => {
+  const detail = adaptEventDetail({
+    id: 2, report_type: 'event_conduction', report_date: '2026-11-29', user_id: '',
+    content: {
+      eventId: 'j2', title: '标题', source: '', publishTime: '', event: '',
+      analysis_reports: {
+        event_transmission_counter: {
+          counter_points: ['反证A'],
+          counter_note: '反证说明',
+          transmission_confidence: 'low',
+        },
+        event_investment: {
+          id: 'inv', conclusion: '投资结论X', keyPoints: [], focusIndustries: [],
+          opportunities: [], risks: [], rating: 'positive',
+        },
+      },
+    },
+    data_source: '', status: 'completed', generation_time_ms: 0, model_version: '', created_at: '',
+  })
+  assert.equal(detail.eventJudgment?.primary_cause, '投资结论X')
+  assert.equal(detail.eventJudgment?.confidence, 'low')
+  assert.deepEqual(detail.eventJudgment?.counter_points, ['反证A'])
+  assert.equal(detail.eventJudgment?.counter_note, '反证说明')
+})
+
+test('详情既无 event_judgment 也无 event_transmission_counter 时 eventJudgment 为 null', () => {
+  const detail = adaptEventDetail({
+    id: 3, report_type: 'event_conduction', report_date: '2026-11-29', user_id: '',
+    content: { eventId: 'j3', title: '标题', source: '', publishTime: '', event: '', analysis_reports: {} },
+    data_source: '', status: 'completed', generation_time_ms: 0, model_version: '', created_at: '',
+  })
+  assert.equal(detail.eventJudgment, null)
+})
+
+
+// ── 重要程度星级：由 chain_summary 最大 impactStrength 映射（0~1 → 1~5 星） ──
 test('重要程度星级：按 chain 最大 impactStrength 映射 1~5 星', () => {
   const cases: Array<[number, number]> = [
     [0.1, 1], [0.3, 2], [0.5, 3], [0.7, 4], [0.9, 5],

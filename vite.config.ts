@@ -168,6 +168,11 @@ export default defineConfig(({ mode }) => {
           target: apiTarget,
           changeOrigin: true
         },
+        // 统一简报出口 briefing.v1 → Node.js（publicRouter）
+        '^/api/agent/briefing(?:/|$)': {
+          target: apiTarget,
+          changeOrigin: true
+        },
         '^/api/agent/broadcast(?:/|$)': {
           target: apiTarget,
           changeOrigin: true

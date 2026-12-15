@@ -1,7 +1,7 @@
 <template>
   <!-- ① 首页悬浮「自选股消息卡」：一只股票一张卡，多股堆叠（最多 3 张，下层只露头部）；
        上滑拖出即可叉掉该卡（H5 桌面用鼠标上拖演示；左右/下滑不响应）；
-       点击下层卡把它置顶（只浏览，不关闭）；右上角圆钮一键关闭全部（本次会话隐藏） -->
+       点击下层卡把它置顶（只浏览，不关闭）；右上角圆钮一键关闭全部（持久隐藏，该股票有新消息再出现） -->
   <view v-if="stack.length" class="fsac" :style="wrapStyle">
     <!-- measured 前只渲染最上层卡：拿不到实测高度时下层定位不可靠，避免"被完全遮住"的错误视觉 -->
     <template v-for="(card, idx) in stack" :key="card.symbol">
@@ -55,7 +55,7 @@
       </view>
     </template>
 
-    <!-- 一键关闭全部：堆叠右上角悬浮圆钮，贴在卡片顶边之上（本次会话隐藏全部卡片） -->
+    <!-- 一键关闭全部：堆叠右上角悬浮圆钮，贴在卡片顶边之上（逐股记录叉掉时刻，新消息到达后重现） -->
     <view v-if="measured" class="fsac__close-all-float" :style="floatCloseStyle" @tap.stop="emit('closeAll')">
       <SvgIcon name="close-line" size="28rpx" color="#8a96b0" />
     </view>
@@ -391,7 +391,7 @@ function stopMouseListeners(): void {
 
 /**
  * 上滑达阈值：上层卡向上飞出淡出，动画结束后 emit close 交给父组件
- * （本次会话关闭该卡）。
+ * （持久叉掉该卡，出现新消息后重新弹出）。
  */
 function flyAway(): void {
   const symbol = stack.value[0]?.symbol

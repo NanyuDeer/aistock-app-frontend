@@ -180,6 +180,18 @@
               <SvgIcon name="bookmark-3-line" size="36rpx" color="#4b5a7a" />
             </template>
           </ListCell>
+          <ListCell
+            title="交易复盘"
+            description="旧链 / 新链回放对照"
+            clickable
+            showArrow
+            :border="true"
+            @click="goReviewRerun"
+          >
+            <template #prefix>
+              <SvgIcon name="article-line" size="36rpx" color="#4b5a7a" />
+            </template>
+          </ListCell>
           <ListCell title="账号与安全" description="绑定邮箱 / 微信" clickable showArrow :border="true" @click="goAccountSecurity">
             <template #prefix>
               <SvgIcon name="shield-check-line" size="36rpx" color="#4b5a7a" />
@@ -618,6 +630,11 @@ function goFavorites() {
 /** 事件关注：本地关注快照聚合页（服务端暂无关注能力） */
 function goFollowedEvents() {
   uni.navigateTo({ url: '/modules/chat/pages/event/followed' })
+}
+
+/** 交易复盘：旧链 / 新链回放对照（只读 review_rerun 类型） */
+function goReviewRerun() {
+  uni.navigateTo({ url: '/pages-sub-app/review/index' })
 }
 
 function goAccountSecurity() {

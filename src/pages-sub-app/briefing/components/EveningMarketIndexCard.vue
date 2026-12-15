@@ -8,19 +8,24 @@
         <text class="insight-source">大盘行情</text>
       </view>
 
-      <!-- 指数表现 -->
-      <view v-if="indexes.length > 0" class="block">
-        <view class="perf-list">
-          <view v-for="idx in indexes" :key="idx.name" class="mini-tag">
-            <text class="perf-name">{{ idx.name }}</text>
-            <text v-if="idx.close !== null" class="perf-close">{{ formatClose(idx.close) }}</text>
-            <text class="perf-change" :class="changeClass(idx.pctChange)">{{ formatPct(idx.pctChange) }}</text>
-          </view>
+      <!-- 指数表现：两列胶囊，避免单票独占一行 -->
+      <view v-if="indexes.length" class="block">
+        <view class="chip-list">
+          <BriefingChip
+            v-for="idx in indexes"
+            :key="idx.name"
+            :label="idx.name"
+            :value="formatPct(idx.pctChange)"
+            :sub="idx.close !== null ? formatClose(idx.close) : ''"
+            :tone="pctChangeTone(idx.pctChange)"
+            span="half"
+          />
         </view>
       </view>
 
-      <!-- 涨跌家数 -->
+      <!-- 涨跌家数：独立三栏统计块，与上方胶囊区分 -->
       <view v-if="hasBreadth" class="block">
+        <text class="block-label">涨跌家数</text>
         <view class="breadth">
           <view class="b-col up">
             <text class="b-num">{{ formatCount(breadth?.advanceCount) }}</text>
@@ -48,7 +53,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { MarketTraceIndexPerf } from '@/modules/analytics/utils/marketTraceReview'
-import type { MarketBreadth } from '@/shared/utils/eveningBriefCards'
+import { pctChangeTone, type MarketBreadth } from '@/shared/utils/eveningBriefCards'
+import BriefingChip from './BriefingChip.vue'
 
 const props = defineProps<{
   /** 指数列表（name + close + pctChange） */
@@ -63,12 +69,6 @@ const hasBreadth = computed(() => {
   return b.advanceCount !== null || b.declineCount !== null || b.flatCount !== null
 })
 
-/** A 股红涨绿跌：pctChange > 0 → up（红），< 0 → down（绿），0/null → flat */
-function changeClass(pct: number | null): string {
-  if (pct === null) return 'flat'
-  return pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat'
-}
-
 function formatPct(pct: number | null): string {
   if (pct === null) return '--'
   return `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`
@@ -80,14 +80,13 @@ function formatClose(close: number | null): string {
 }
 
 function formatCount(count: number | null | undefined): string {
-  if (count === null) return '--'
+  if (count === null || count === undefined) return '--'
   return String(count)
 }
 </script>
 
 <style lang="scss" scoped>
-/* 样式对齐早报 Agent 洞见行：
-   白底 + 圆角 20rpx + 左侧圆角图标 + 标题 + 内容 */
+/* 样式对齐早报 Agent 洞见行 */
 .insight-row {
   display: flex;
   gap: 24rpx;
@@ -137,60 +136,27 @@ function formatCount(count: number | null | undefined): string {
 }
 
 .block {
-  margin-bottom: 16rpx;
+  margin-bottom: 12rpx;
 
   &:last-child {
     margin-bottom: 0;
   }
 }
 
-/* 指数列表：对齐早报 mini-tag 风格（圆角胶囊 + 浅蓝底） */
-.perf-list {
+.chip-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8rpx;
 }
 
-.mini-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8rpx;
-  font-size: 20rpx;
-  padding: 8rpx 16rpx;
-  border-radius: 999rpx;
-  background: rgba(77, 124, 254, 0.04);
-  color: $primary;
-}
-
-.perf-name {
-  font-size: 22rpx;
-  color: $ink;
-  font-weight: 500;
-}
-
-.perf-close {
+.block-label {
+  display: block;
   font-size: 20rpx;
   color: #9ca3af;
+  margin-bottom: 8rpx;
 }
 
-.perf-change {
-  font-size: 24rpx;
-  font-weight: 700;
-}
-
-.perf-change.up {
-  color: #e04545;
-}
-
-.perf-change.down {
-  color: #2ba84a;
-}
-
-.perf-change.flat {
-  color: #9ca3af;
-}
-
-/* 涨跌家数三栏 */
+/* 涨跌家数：数字在上、文字在下，与胶囊形成明显区分 */
 .breadth {
   display: flex;
   gap: 8rpx;

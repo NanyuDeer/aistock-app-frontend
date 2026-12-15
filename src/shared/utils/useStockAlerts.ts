@@ -25,6 +25,7 @@ import {
 } from '@/modules/favorites/components/insightCards'
 import { formatTime } from '@/shared/utils/datetime'
 import { isTradingTime } from '@/shared/utils/tradingTime'
+import { storage, STORAGE_KEYS } from '@/shared/utils/storage'
 
 /** 卡内 5 类消息的固定展示顺序（用户可见措辞） */
 export const ALERT_CATEGORY_ORDER: NotificationCategory[] = [
@@ -85,6 +86,8 @@ export interface StockAlertCard {
   /** 该股票未读消息条数 */
   unreadCount: number
   sortTime: number
+  /** 该股票通知的最大时刻（判断「叉掉后有无新消息」用） */
+  latestNotifyTime: number
 }
 
 /** 主因三段式兜底（与 AlertContent.fromMovement 同口径） */
@@ -154,6 +157,7 @@ export function buildAlertCards(
       totalCount: list.length,
       unreadCount: list.filter((n) => !n.readAt).length,
       sortTime: item.sortTime,
+      latestNotifyTime: list.reduce((max, n) => Math.max(max, notificationTime(n)), 0),
     }
   })
 }
@@ -162,8 +166,20 @@ export function useStockAlerts(pollIntervalMs = 60_000) {
   const items = ref<StockAlertItem[]>([])
   const notifications = ref<UserNotification[]>([])
   const loading = ref(false)
-  /** 本次会话内被 × 关闭过的股票代码（整张卡关闭，不持久化，重启复位） */
-  const dismissedSymbols = ref<string[]>([])
+  /**
+   * symbol → 叉掉时刻（ms）。持久化到本地存储：重启后仍不显示旧消息；
+   * 该股票出现比叉掉时刻更新的异动/通知后，卡片自动重新出现。
+   */
+  const dismissedAt = ref<Record<string, number>>(loadDismissedAt())
+
+  function loadDismissedAt(): Record<string, number> {
+    const raw = storage.get<Record<string, number>>(STORAGE_KEYS.STOCK_ALERT_DISMISSED_AT)
+    return raw && typeof raw === 'object' ? raw : {}
+  }
+
+  function persistDismissedAt(): void {
+    storage.set(STORAGE_KEYS.STOCK_ALERT_DISMISSED_AT, dismissedAt.value)
+  }
 
   /** 拉取最近异动（首页口径：与 AlertContent.vue 一致，**不传** visible_only/since）
    *  + 最近通知（卡内 5 类消息来源）。两请求并发，通知失败时降级为空（不阻塞异动展示）。 */
@@ -189,30 +205,33 @@ export function useStockAlerts(pollIntervalMs = 60_000) {
     }
   }
 
-  /** 悬浮层用：按股票聚合的卡片（已剔除本次会话关闭过的股票） */
+  /** 悬浮层用：按股票聚合的卡片。叉掉过的股票仅在其消息全部不比叉掉时刻新时隐藏（新消息 → 重现） */
   const cards = computed<StockAlertCard[]>(() =>
-    buildAlertCards(items.value, notifications.value).filter(
-      (card) => !dismissedSymbols.value.includes(card.symbol),
-    ),
+    buildAlertCards(items.value, notifications.value).filter((card) => {
+      const at = dismissedAt.value[card.symbol]
+      if (at === undefined) return true
+      return Math.max(card.sortTime, card.latestNotifyTime) > at
+    }),
   )
 
+  /** 该股票是否有叉掉记录（不代表当前不可见：出现新消息后会重新可见） */
   function isDismissed(symbol: string): boolean {
-    return dismissedSymbols.value.includes(symbol)
+    return dismissedAt.value[symbol] !== undefined
   }
 
-  /** 关闭某只股票的整张卡：同一股票本次会话内不再弹；出现新股票时可再次弹出 */
+  /** 关闭某只股票的整张卡：记录叉掉时刻并持久化；该股票出现更新消息后重新弹出 */
   function dismiss(symbol: string): void {
-    if (!dismissedSymbols.value.includes(symbol)) {
-      dismissedSymbols.value = [...dismissedSymbols.value, symbol]
-    }
+    dismissedAt.value = { ...dismissedAt.value, [symbol]: Date.now() }
+    persistDismissedAt()
   }
 
-  /** 一键关闭：把当前所有卡片（含被堆叠遮挡的）一次性隐藏，语义与单卡 × 一致（仅本次会话） */
+  /** 一键关闭：把当前所有卡片（含被堆叠遮挡的）逐股记录叉掉时刻并持久化，新消息到达后重现 */
   function dismissAll(): void {
-    const symbols = cards.value.map((card) => card.symbol)
-    if (!symbols.length) return
-    const merged = new Set([...dismissedSymbols.value, ...symbols])
-    dismissedSymbols.value = Array.from(merged)
+    const now = Date.now()
+    const next = { ...dismissedAt.value }
+    for (const card of cards.value) next[card.symbol] = now
+    dismissedAt.value = next
+    persistDismissedAt()
   }
 
   let timer: ReturnType<typeof setInterval> | null = null
@@ -238,7 +257,7 @@ export function useStockAlerts(pollIntervalMs = 60_000) {
     notifications,
     cards,
     loading,
-    dismissedSymbols,
+    dismissedAt,
     fetchRecent,
     dismiss,
     dismissAll,

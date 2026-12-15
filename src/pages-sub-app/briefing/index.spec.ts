@@ -4,13 +4,18 @@ import { test } from 'node:test'
 
 const source = readFileSync(new URL('./index.vue', import.meta.url), 'utf8')
 
-test('播报页只消费通过严格 parser 的 dialogue 与音频路径', () => {
-  assert.match(source, /parseBroadcastReport\(broadcastRes\.value(?: as BroadcastV1)?, broadcastType\.value, date\)/)
-  assert.match(source, /agentApi\.getBrief\(broadcastType\.value, date\)/)
-  assert.doesNotMatch(source, /agentApi\.getReport\(reportType, currentDate\.value\)/)
-  assert.doesNotMatch(source, /reportText/)
-  assert.doesNotMatch(source, /text\.split\('\\n'\)/)
-  assert.doesNotMatch(source, /JSON\.parse\(text\)/)
+test('播报页三时段统一消费 briefing.v1 信封', () => {
+  assert.match(source, /agentApi\.getBriefing\(slot, date\)/)
+  assert.match(source, /const SLOT_BY_TYPE: Record<BriefingTabType, BriefingSlot>/)
+  assert.match(source, /morning: 'pre'/)
+  assert.match(source, /midday: 'mid'/)
+  assert.match(source, /evening: 'post'/)
+  assert.match(source, /<BriefingView/)
+  // 旧的三路数据源不再被页面直接消费
+  assert.doesNotMatch(source, /agentApi\.getBrief\(/)
+  assert.doesNotMatch(source, /agentApi\.getBroadcast\(/)
+  assert.doesNotMatch(source, /agentApi\.getReport\(/)
+  assert.doesNotMatch(source, /parseMiddayReport|parseBriefingReport|buildEveningCardViewModel/)
 })
 
 test('播报页通过共享纯日历工具切换日期', () => {
@@ -27,43 +32,32 @@ test('非交易日无当日报告时自动回退最近可用报告并标注日�
   assert.match(source, /isFallback\.value = true/)
 })
 
-test('午间报 Tab 独立分支：走 getReport(midday) + 严格解析器渲染 display_report', () => {
+test('音频统一交给悬浮窗：仅用信封 audio_path，播放 key 与页面类型/日期绑定', () => {
+  assert.match(source, /envelope\.value\?\.audio_path/)
+  assert.match(source, /playDirect\(`\/api\/agent\/audio\/\$\{filename\}`/)
+  assert.match(source, /briefing-\$\{broadcastType\.value\}-\$\{currentDate\.value\}/)
+  assert.match(source, /podcastStore\.pause\(\)/)
+})
+
+test('详情跳转：晨/晚报进播报详情页，午间报进完整报告', () => {
+  assert.match(source, /buildBriefingDetailUrl\(currentDate\.value, broadcastType\.value\)/)
+  assert.match(source, /openMiddayFullReport/)
+  assert.match(source, /intent=midday&date=\$\{currentDate\.value\}/)
+})
+
+test('保留 Tab 切换与 H5 地址栏同步', () => {
+  assert.match(source, /switchType\('morning'\)/)
   assert.match(source, /switchType\('midday'\)/)
-  assert.match(source, /agentApi\.getReport\('midday', date\)/)
-  assert.match(source, /parseMiddayReport\(/)
-  assert.match(source, /content\.display_report/)
-  assert.match(source, /午间报/)
+  assert.match(source, /switchType\('evening'\)/)
+  assert.match(source, /normalizeBriefingType\(opts\.type\)/)
+  assert.match(source, /history\.replaceState/)
 })
 
-test('午间报不消费广播型字段：无 broadcast_midday、音频仅经 content.audio_path', () => {
-  assert.doesNotMatch(source, /broadcast_midday/)
-  assert.doesNotMatch(source, /getBroadcast\('midday'/)
-  assert.match(source, /content\.audio_path/)
-})
-
-test('午间报无音频时隐藏音频条只展示文字（空态用 hasAnyContent 守卫）', () => {
-  // 午间报不产生播报（后端不回填 content.audio_path），音频条按 audioPath/items 守卫 =>
-  // 无音频时整条隐藏；页面空态另由 hasAnyContent 守卫
-  assert.match(source, /v-if="audioPath \|\| items\.length"/)
-  assert.match(source, /hasAnyContent/)
+test('无报告时展示空态与生成时间提示', () => {
+  assert.match(source, /v-if="envelope"/)
   assert.match(source, /empty-state/)
-})
-
-test('午间报：午后前瞻渲染机会/风险双栏对位（opportunities），底部独立风险卡让位于对位区', () => {
-  assert.match(source, /afternoonSection/)
-  assert.match(source, /midday-dual-col/)
-  assert.match(source, /机会提示/)
-  assert.match(source, /风险提示/)
-  assert.match(source, /showStandaloneRiskCard/)
-})
-
-test('午间报：仅午后前瞻带 opportunities 的分段进入对位区，其余分段段落流保留（老数据回退）', () => {
-  assert.match(source, /displaySections/)
-  assert.match(source, /sections\.filter\(/)
-})
-
-test('午间报：午后前瞻对位区改由 opportunities 键存在性接管（空数组也保留卡，双空才整块隐藏）', () => {
-  assert.match(source, /sec\.opportunities !== undefined/)
-  assert.match(source, /afternoonSection && \(afternoonSection\.opportunities\?\.length \|\| middayRisks\.length\)/)
-  assert.match(source, /v-if="afternoonSection\.opportunities\?\.length"/)
+  assert.match(source, /今日播报尚未生成/)
+  assert.match(source, /请在 9:10 后查看/)
+  assert.match(source, /请在 12:05 后查看/)
+  assert.match(source, /请在 15:30 后查看/)
 })

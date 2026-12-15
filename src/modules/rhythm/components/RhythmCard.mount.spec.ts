@@ -185,6 +185,31 @@ describe('缺失与截断', () => {
     expect(rows[1].text()).toContain('数据缺失')
   })
 
+  it('继承账本 unavailable + 盘中快照 established → 主线行刷新为最新结论，并注明仓位不变', async () => {
+    const ledger: RhythmPositionLedger = {
+      ...SAMPLE_LEDGER,
+      mainline_state: 'unavailable',
+      items: [
+        SAMPLE_LEDGER.items[0],
+        { key: 'mainline', value_text: '板块数据不足', judgement: '数据不可用', effect: '仓位封顶轻仓，不能再加', status: 'missing' },
+        SAMPLE_LEDGER.items[2],
+        SAMPLE_LEDGER.items[3],
+      ],
+    }
+    const wrapper = mountCard(makeCard({
+      position_ledger: ledger,
+      mainline_snapshot: { state: 'established', name: '半导体', strength: 'strong', excess: 11.19 },
+    }))
+    await wrapper.find('.rc-ledger-head').trigger('tap')
+
+    const row = wrapper.findAll('.rc-ledger-item')[1]
+    expect(row.text()).toContain('半导体（成立·强）')
+    expect(row.text()).toContain('盘中已更新')
+    expect(row.text()).toContain('仓位仍按收盘定档结论')
+    expect(row.classes()).not.toContain('rc-ledger-item--missing')
+    expect(row.text()).not.toContain('数据不可用')
+  })
+
   it('temperature_note 有值 → 展开账本内出现温度因子行，且不计入 4 项账本输入', async () => {
     const wrapper = mountCard(makeCard({
       position_ledger: SAMPLE_LEDGER,

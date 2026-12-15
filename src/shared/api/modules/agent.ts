@@ -3,6 +3,30 @@
  */
 import request from '../request'
 import { API_BASE_URL, WS_BASE_URL, AGENT_WS_BASE_URL } from '@/shared/utils/constants'
+import type { BriefingEnvelopeV1, BriefingSlot } from '@/shared/types/briefing'
+
+/**
+ * 判断是否为 briefing.v1 信封。
+ * 后端查无报告时返回 {code:0,data:null}，响应拦截器 `data ?? response.data`
+ * 会把它回退成整个响应体（truthy），因此调用方必须以信封结构为准判空。
+ */
+function isBriefingEnvelope(value: unknown): value is BriefingEnvelopeV1 {
+  if (!value || typeof value !== 'object') return false
+  const record = value as Record<string, unknown>
+  return record.schema_version === 'briefing.v1'
+    && typeof record.slot === 'string'
+    && typeof record.date === 'string'
+}
+
+/** 归一化简报返回：合法信封原样返回，兼容 {data:信封}，其余（含空态响应体）一律 null */
+function normalizeBriefingEnvelope(value: unknown): BriefingEnvelopeV1 | null {
+  if (isBriefingEnvelope(value)) return value
+  if (value && typeof value === 'object') {
+    const nested = (value as Record<string, unknown>).data
+    if (isBriefingEnvelope(nested)) return nested
+  }
+  return null
+}
 
 export interface ProgressStep {
   label: string
@@ -529,6 +553,17 @@ export interface RhythmLedgerItem {
   status: RhythmLedgerItemStatus
 }
 
+/** 主线事实快照（`rhythm_card.mainline_snapshot`）：本卡用最新数据重算的主线，
+ *  与继承账本的 `mainline_state` 可能不同（收盘定档时板块日线未更新 → unavailable，
+ *  盘中补到数据后快照变 established/none）。前端只在两者不一致时用它刷新主线行文案，
+ *  **不改继承仓位**（仓位仍按收盘定档结论）。 */
+export interface RhythmMainlineSnapshot {
+  name?: string | null
+  excess?: number | null
+  strength?: 'strong' | 'weak' | null
+  state?: 'established' | 'none' | 'unavailable' | null
+}
+
 /** 变奏观察点候选池条目（仅 mainline 项携带，按超额降序，最多 3 个） */
 export interface RhythmWatchPointCandidate {
   name: string
@@ -698,13 +733,9 @@ export interface RhythmCard {
   delta?: RhythmDelta | null
   /** 变更一句话（后端已过文案校验；缺失时前端不渲染变更行） */
   delta_narrative?: string | null
-  /** 主线事实快照（当前主线结论与超额，供当前焦点提取有证据的主线） */
-  mainline_snapshot?: {
-    name?: string | null
-    excess?: number | null
-    strength?: string | null
-    state?: string | null
-  } | null
+  /** 本卡主线事实快照（2026-12 接线）：与继承账本的 mainline_state 不一致时，
+   *  前端用它刷新主线行文案并注明「仓位仍按收盘定档结论」，不改档位。 */
+  mainline_snapshot?: RhythmMainlineSnapshot | null
   /** 任务 5：市场四态（旧报告缺失 → 走旧布局，不显示状态/破局块） */
   market_state?: RhythmMarketState | null
   market_state_evidence?: RhythmMarketStateEvidence | null
@@ -931,6 +962,14 @@ export const agentApi = {
   /** 读取由对应 Brief 生成的双人播报。 */
   getBroadcast(type: BriefType, date: string) {
     return request.get<BroadcastV1>(`/agent/broadcast/${type}/${date}`)
+  },
+
+  /**
+   * 统一简报出口：pre=早报 / mid=午报 / post=晚报。
+   */
+  async getBriefing(slot: BriefingSlot, date: string): Promise<BriefingEnvelopeV1 | null> {
+    const res = await request.get<unknown>(`/agent/briefing/${slot}/${date}`)
+    return normalizeBriefingEnvelope(res)
   },
 
   /** 生成双人对话音频 */

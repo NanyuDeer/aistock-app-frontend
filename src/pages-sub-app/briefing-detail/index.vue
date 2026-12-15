@@ -11,18 +11,16 @@
       </view>
 
       <template v-else>
-        <!-- 音频入口条：音频统一由全局悬浮窗（FloatingPodcast）承载，与列表页同一会话，
-             详情→列表/列表→详情切换时悬浮球持续播放不中断（独立 AudioPlayer 已移除——
-             两套音频引擎并存会导致返回列表时内嵌播放器卸载即停止） -->
-        <view v-if="audioPath" class="audio-bar">
-          <view class="play-btn" @tap.stop="togglePlay">
-            <SvgIcon :name="isPlaying ? 'pause-fill' : 'play-fill'" size="40rpx" color="#ffffff" />
-          </view>
-          <view class="audio-info">
-            <text class="audio-status">{{ audioStatusText }}</text>
-            <text class="audio-meta">{{ typeLabel }}播报 · 由悬浮球承载</text>
-          </view>
-        </view>
+        <!-- 音频入口条：复用早点听页的共享外壳；音频统一由全局悬浮窗（FloatingPodcast）承载，
+             详情→列表/列表→详情切换时悬浮球持续播放不中断 -->
+        <BriefingAudioBar
+          v-if="audioPath"
+          :playing="isPlaying"
+          :status-text="audioStatusText"
+          :meta-text="`${typeLabel}播报 · 由悬浮球承载`"
+          :detailable="false"
+          @toggle="togglePlay"
+        />
 
         <view class="dialogue-list">
           <view
@@ -67,6 +65,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { agentApi, type BriefType, type BroadcastV1 } from '@/shared/api/modules/agent'
 import SubPageCard2 from '@/shared/components/SubPageCard2.vue'
 import SvgIcon from '@/shared/components/SvgIcon.vue'
+import BriefingAudioBar from '@/pages-sub-app/briefing/components/BriefingAudioBar.vue'
 import { usePodcastStore } from '@/shared/store/modules/podcast'
 import { parseBroadcastReport } from '@/shared/utils/broadcastReport'
 import { normalizeBriefingType } from '@/shared/utils/briefingDetail'
@@ -168,49 +167,7 @@ onLoad((options) => {
   font-size: $font-size-sm;
 }
 
-/* 音频入口条：点击播放/暂停（音频由全局悬浮球承载） */
-.audio-bar {
-  display: flex;
-  align-items: center;
-  gap: 24rpx;
-  padding: 28rpx 32rpx;
-  background: #ffffff;
-  margin-bottom: 24rpx;
-  border-radius: 20rpx;
-  border: 1rpx solid $line;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
-}
-
-.play-btn {
-  width: 80rpx;
-  height: 80rpx;
-  border-radius: 50%;
-  background: $primary;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.audio-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.audio-status {
-  font-size: 28rpx;
-  color: $ink;
-  font-weight: 600;
-  display: block;
-}
-
-.audio-meta {
-  font-size: 22rpx;
-  color: #9ca3af;
-  margin-top: 4rpx;
-  display: block;
-}
-
+/* 音频入口条复用 BriefingAudioBar，样式见共享组件 */
 .dialogue-list {
   display: flex;
   flex-direction: column;

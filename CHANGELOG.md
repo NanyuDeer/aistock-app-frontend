@@ -1,5 +1,74 @@
 # CHANGELOG.md — aistock-app-frontend 变更记录
 
+## [master] 2026-12-10 — 节奏大师盘中主线账本刷新
+
+**开发者**: Aria
+
+### 新增
+
+- `RhythmCard` 消费 `mainline_snapshot`（后端 morning/midday/tail 当日重算的主线结论）：与继承账本的 `mainline_state` 不一致时刷新账本主线行展示，并标注「（盘中已更新；仓位仍按收盘定档结论）」；`final_index`（仓位档位）不变，避免盘中结论覆盖收盘定档。
+- 新增 `src/modules/rhythm/utils/rhythmLedger.ts`（`mergeMainlineSnapshot` 纯函数）与 `rhythmLedger.spec.ts`（vitest，已加入 `vitest.config.ts` 白名单）。
+- `src/shared/api/modules/agent.ts`：`RhythmCard` 新增 `mainline_snapshot?: RhythmMainlineSnapshot | null` 类型。
+
+### 测试与文档
+
+- `RhythmCard.mount.spec.ts` 新增挂载用例：账本 `unavailable` + 快照 `established 半导体` → 主线行显示「半导体（成立·强）」「盘中已更新」，不再显示「数据不可用」。
+- 验证：`npx vitest run src/modules/rhythm/utils/rhythmLedger.spec.ts` 5 passed；`npx vitest run src/modules/rhythm/components/RhythmCard.mount.spec.ts` 22 passed；`pnpm type-check` exit 0。
+- `modules/rhythm/AGENTS.md` 同步 `mainline_snapshot` 渲染契约与 `rhythmLedger.ts` 说明。
+
+---
+
+## [feat/review-rerun-page] 2026-12-05 — 交易复盘新旧链回放对照页（G13）
+
+**开发者**: Aria
+
+### 新增
+
+- 交易复盘页 `pages-sub-app/review/index.vue` 由占位实现改为只读回放对照：按日期展示旧链/新链的 status、主因、候选数、证据数、回改次数、摘要，以及现象发现变化（before → after · primary）。
+- 新增 `shared/api/modules/review.ts`（`reviewRerunApi.list/getByDate`，类型 `ReviewRerunItem`/`ReviewRerunArm`），只读 `/api/agent/review-rerun[/:date]`。
+- 个人中心菜单新增「交易复盘」入口（自选股 → 事件关注 → 交易复盘 → 账号与安全 …）。
+- 展示映射抽到 `pages-sub-app/review/display.ts`（状态/主因/现象文案），未知值与空值不显示空白。
+
+### 测试与文档
+
+- 新增 `src/pages-sub-app/review/display.spec.ts`（3 例：状态空值/未知值、主因空值与中文映射、现象变化）；已在 `vitest.config.ts` 登记。
+- 验证：`npx vitest run src/pages-sub-app/review/display.spec.ts` 3 passed；`pnpm type-check` exit 0。
+- `AGENTS.md` / `modules/user/AGENTS.md` 同步页面、API 模块与菜单顺序。
+
+---
+
+## [master] 2026-12-03 — 首页悬浮卡叉掉持久化 + 个股异动灰字改「来源 · 日期」
+
+**开发者**: 林晓研
+
+### 改进
+
+- 首页自选股悬浮卡「叉掉」由仅本次会话隐藏改为持久化：`useStockAlerts.ts` 的 `dismissedSymbols` 改为 `dismissedAt`（symbol → 叉掉时刻 ms），写入本地存储新 key `STOCK_ALERT_DISMISSED_AT`（`storage.ts`）；该股票出现比叉掉时刻更新的异动/通知后卡片自动重现；单卡关闭与一键关闭均持久化。
+- 个股洞察弹窗「个股异动」条目灰字由仅日期改为 `eventMetaLine`：消息来源中文标签 + 日期时间（`NotificationInsightModal.vue`，新增 `INFO_SOURCE_LABELS` 映射，未知来源回退原值）。
+
+### 测试与文档
+
+- 新增 `src/shared/utils/useStockAlerts.spec.ts`（7 例：latestNotifyTime / 叉掉持久化 / 模拟重启仍隐藏 / 新通知重现 / 新异动重现 / 一键关闭全部持久）；`vitest.config.ts` 登记该 spec；`FloatingStockAlertCards.spec.ts` 同步断言。
+- `AGENTS.md`：悬浮卡与洞察弹窗文档口径同步。
+- 验证：`useStockAlerts.spec.ts + FloatingStockAlertCards.spec.ts` 21 passed；`npx vue-tsc --noEmit` exit 0；真实 H5 页面实测（一键关闭→刷新不再出现、灰字显示「东方财富 · 2026-11-13 17:34」）PASS。
+
+---
+
+## [master] 2026-11-29 — 事件详情反证上屏（C13 judgment）
+
+**开发者**: Aria
+
+### 新增
+
+- 事件详情消费 `analysis_reports.event_judgment`（旧缓存回退 `event_transmission_counter`），`InvestmentSummaryCard` 新增「反证 / 置信度」区块；无 judgment 的旧报告不渲染。
+- 首页午报卡 tags 优先读 `judgment.key_drivers`（去空去重最多 3 条），缺失回退原 highlight/summary 逻辑；该改动位于 briefing 重构的新文件 `briefingCard.ts` / `types/briefing.ts`，随该重构一并提交。
+
+### 测试
+
+- `eventAdapter.spec.ts` 16 passed；`briefingCard.spec.ts` 10 passed；`pnpm type-check` 通过。
+
+---
+
 ## [master] 2026-11-20 — 0.1.7 版本发布
 
 **开发者**: 项目组

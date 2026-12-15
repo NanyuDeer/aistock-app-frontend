@@ -163,3 +163,14 @@ export function buildEveningCardViewModel(
     breadth,
   }
 }
+
+/**
+ * 涨跌幅 → 胶囊色调（A 股红涨绿跌）。
+ *
+ * 普跌日领涨榜中可能出现负值、反弹日领跌榜中可能出现正值，
+ * 因此颜色必须按每条实际涨跌幅符号判定，不能按所在分组写死。
+ */
+export function pctChangeTone(pct: number | null): 'up' | 'down' | 'neutral' {
+  if (pct === null || pct === 0) return 'neutral'
+  return pct > 0 ? 'up' : 'down'
+}

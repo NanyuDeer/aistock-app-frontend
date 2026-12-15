@@ -270,6 +270,81 @@ test('getChatAnalysisReport 解包拦截器返回体（正常态 body / 空态 n
   }
 })
 
+test('getBriefing 解包拦截器返回体（信封原样 / 空态 null / data 包裹兼容）', async () => {
+  const server = await createServer({
+    root: process.cwd(),
+    configFile: false,
+    resolve: { alias: { '@': path.resolve(process.cwd(), 'src') } },
+    server: { middlewareMode: true },
+    appType: 'custom',
+    ssr: { noExternal: ['pinia'] },
+  })
+
+  try {
+    const piniaModule = await server.ssrLoadModule('pinia')
+    piniaModule.setActivePinia(piniaModule.createPinia())
+    const requestModule = await server.ssrLoadModule('/src/shared/api/request.ts')
+    const agentModule = await server.ssrLoadModule('/src/shared/api/modules/agent.ts')
+    const request = requestModule.default
+    const originalGet = request.get
+    const calls: string[] = []
+    const envelope = {
+      schema_version: 'briefing.v1',
+      slot: 'pre',
+      date: '2026-11-20',
+      generated_at: '2026-11-20T09:10:00+08:00',
+      audio_path: null,
+      display_report: { summary: '测试', details: '' },
+      evening_extras: null,
+    }
+
+    // 正常态：拦截器已解包为信封 body → 原样返回
+    request.get = ((url: string) => {
+      calls.push(url)
+      return Promise.resolve(envelope)
+    }) as typeof request.get
+    try {
+      const res = await agentModule.agentApi.getBriefing('pre', '2026-11-20')
+      assert.deepEqual(res, envelope)
+    } finally {
+      request.get = originalGet
+    }
+
+    // 空态：拦截器对 {code:0,data:null} 会回退成整个响应体 → 必须判 null，
+    // 否则 briefing 页会误判"已找到报告"而停止向前回退最近交易日
+    request.get = ((url: string) => {
+      calls.push(url)
+      return Promise.resolve({ code: 0, data: null })
+    }) as typeof request.get
+    try {
+      const res = await agentModule.agentApi.getBriefing('pre', '2026-11-22')
+      assert.strictEqual(res, null)
+    } finally {
+      request.get = originalGet
+    }
+
+    // 兼容未解包形态：{ data: 信封 } → 返回内层信封
+    request.get = ((url: string) => {
+      calls.push(url)
+      return Promise.resolve({ code: 0, data: envelope })
+    }) as typeof request.get
+    try {
+      const res = await agentModule.agentApi.getBriefing('post', '2026-11-20')
+      assert.deepEqual(res, envelope)
+    } finally {
+      request.get = originalGet
+    }
+
+    assert.deepEqual(calls, [
+      '/agent/briefing/pre/2026-11-20',
+      '/agent/briefing/pre/2026-11-22',
+      '/agent/briefing/post/2026-11-20',
+    ])
+  } finally {
+    await server.close()
+  }
+})
+
 // ── 节奏大师（契约 #4/#6）：源码断言（对齐 MorningContent.spec.ts 先例） ──
 
 const source = readFileSync(new URL('./agent.ts', import.meta.url), 'utf8')

@@ -4,24 +4,16 @@ import { test } from 'node:test'
 
 const componentSource = readFileSync(new URL('./MorningContent.vue', import.meta.url), 'utf8')
 
-test('首页对降级 Brief 显示明确的证据不完整标识', () => {
-  assert.match(componentSource, /v-if="report\?\.degraded" class="briefing-degraded"/)
-  assert.match(componentSource, /证据不完整/)
+test('首页今日专属卡消费 briefing.v1 投影模型', () => {
+  assert.match(componentSource, /card\?\.tags/)
+  assert.match(componentSource, /card\?\.clueCount/)
+  assert.match(componentSource, /briefingType === 'midday' && card/)
 })
 
-test('大盘无归因时，summaryTags 改用市场异象关键词而非降级文案', () => {
-  // 识别大盘归因降级文案（证据不足 / 未确认主因）
-  assert.match(componentSource, /isDowngradedAttribution/)
-  assert.match(componentSource, /证据不足\|未确认主因/)
-  // 头条为"归因结论"且降级时，改取市场异象关键词（优先"收盘复盘"现象摘要）
-  assert.match(componentSource, /head\?\.title === '归因结论' && isDowngradedAttribution/)
-  assert.match(componentSource, /for \(const title of \['收盘复盘', '市场快照'\]\)/)
-  assert.match(componentSource, /it\?\.title === title/)
-})
-
-test('首页展示真实缺失来源，且零条 Brief 不显示为关键线索', () => {
-  assert.match(componentSource, /report\?\.missing_sources\.join\('、'\)/)
-  assert.match(componentSource, /v-if="briefingClueCount > 0"/)
+test('首页不再展示信封无法提供的降级与缺失来源', () => {
+  assert.doesNotMatch(componentSource, /report\?\.degraded/)
+  assert.doesNotMatch(componentSource, /missing_sources/)
+  assert.doesNotMatch(componentSource, /isDowngradedAttribution/)
 })
 
 test('首页四宫格入口统一为「洞见」品牌词（风口/消息/市场/节奏洞见）', () => {

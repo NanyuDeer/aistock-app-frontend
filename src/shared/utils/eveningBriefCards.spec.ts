@@ -4,6 +4,7 @@ import {
   extractBreadth,
   extractAttributionSummary,
   buildEveningCardViewModel,
+  pctChangeTone,
 } from './eveningBriefCards'
 import type { BriefV1, MarketTraceReviewRecord } from '@/shared/api/modules/agent'
 
@@ -272,5 +273,17 @@ describe('extractAttributionSummary', () => {
 
   it('review 为 null → 返回空串', () => {
     expect(extractAttributionSummary(null)).toBe('')
+  })
+})
+
+describe('pctChangeTone', () => {
+  it('正涨幅 → 红（up），普跌日领涨榜中的负值 → 绿（down）', () => {
+    expect(pctChangeTone(3.2)).toBe('up')
+    expect(pctChangeTone(-2.1)).toBe('down')
+  })
+
+  it('0 与缺失值 → 中性（neutral）', () => {
+    expect(pctChangeTone(0)).toBe('neutral')
+    expect(pctChangeTone(null)).toBe('neutral')
   })
 })

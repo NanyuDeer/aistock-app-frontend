@@ -37,6 +37,19 @@
       </view>
     </view>
 
+    <!-- 反证 / 置信度（旧报告无 eventJudgment 时不渲染） -->
+    <view
+      class="summary-section counter-section"
+      v-if="judgment && (judgment.counter_points?.length || judgment.counter_note || judgment.confidence)"
+    >
+      <text class="section-title">反证 / 置信度</text>
+      <text class="confidence-text">置信度：{{ judgment.confidence || '—' }}</text>
+      <view class="counter-list" v-if="judgment.counter_points?.length">
+        <text v-for="(point, i) in judgment.counter_points" :key="i" class="counter-item">• {{ point }}</text>
+      </view>
+      <text v-if="judgment.counter_note" class="counter-note">{{ judgment.counter_note }}</text>
+    </view>
+
   </view>
 </template>
 
@@ -47,12 +60,13 @@
  * 展示 AI 的最终投资观点，包括核心判断、关注方向、存在机会、风险提示。
  * 评级标签（整体偏积极/谨慎/中性）已上移至 AiEventReport 的 Hero 卡，避免重复展示。
  *
- * Props: data — InvestmentSummary
+ * Props: data — InvestmentSummary；judgment — 结构化事件判断（反证/置信度，可选）
  */
-import type { InvestmentSummary } from '../types'
+import type { InvestmentSummary, EventJudgment } from '../types'
 
 interface Props {
   data?: InvestmentSummary | null
+  judgment?: EventJudgment | null
 }
 
 defineProps<Props>()
@@ -120,4 +134,22 @@ defineProps<Props>()
 .risk-title { color: var(--ev-positive); }
 .risk-list { display: flex; flex-direction: column; gap: 6rpx; }
 .risk-item { font-size: 22rpx; color: var(--ev-positive); line-height: 1.5; }
+
+/* 反证 / 置信度 */
+.counter-section { border-bottom: none; }
+.confidence-text {
+  display: block;
+  font-size: 22rpx;
+  color: var(--ev-text-tertiary);
+  margin-bottom: 8rpx;
+}
+.counter-list { display: flex; flex-direction: column; gap: 6rpx; }
+.counter-item { font-size: 22rpx; color: var(--ev-text-tertiary); line-height: 1.5; }
+.counter-note {
+  display: block;
+  font-size: 20rpx;
+  color: var(--ev-text-muted);
+  line-height: 1.5;
+  margin-top: 8rpx;
+}
 </style>
