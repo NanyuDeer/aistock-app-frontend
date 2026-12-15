@@ -1594,7 +1594,7 @@
                   },
                   "change": "维持",
                   "to_index": 0,
-                  "direction": "reduce",
+                  "direction": "hold",
                   "from_index": 0,
                   "blocked_by_gate": false
                 }
@@ -1711,7 +1711,7 @@
                 },
                 {
                   "key": "market_state",
-                  "value_text": "市场状态：下降趋势（上限空仓观望）",
+                  "value_text": "市场状态：下降趋势（上限轻仓~三成）",
                   "judgement": "下降趋势",
                   "effect": "未触发上限",
                   "status": "neutral"

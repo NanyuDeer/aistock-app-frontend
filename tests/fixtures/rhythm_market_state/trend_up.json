@@ -1106,7 +1106,7 @@
                 },
                 {
                   "key": "market_state",
-                  "value_text": "市场状态：上升趋势（上限七成~八成）",
+                  "value_text": "市场状态：上升趋势（上限八成~满仓）",
                   "judgement": "上升趋势",
                   "effect": "未触发上限",
                   "status": "neutral"

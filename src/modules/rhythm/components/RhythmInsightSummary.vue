@@ -47,6 +47,11 @@
       :gap="insight.breakSignalsGap"
     />
 
+    <!-- 原有事件预判（恢复）：结构化条件情景块，沿用 ConditionalForecastBlock -->
+    <view v-if="insight.structured" class="ris__forecast">
+      <ConditionalForecastBlock :structured="insight.structured" />
+    </view>
+
     <!-- 溯源：保留原能力，顺序放在状态/焦点/仓位/破局之后 -->
     <view v-if="insight.traceText" class="ris__trace">
       <text class="ris__trace-key">溯源</text>
@@ -57,6 +62,7 @@
 
 <script setup lang="ts">
 import RhythmStateBadge from './RhythmStateBadge.vue'
+import ConditionalForecastBlock from '@/shared/components/ConditionalForecastBlock.vue'
 import RhythmBreakSignals from './RhythmBreakSignals.vue'
 import { positionColor, positionShort } from '@/shared/utils/rhythmColors'
 import type { RhythmInsightCard } from '../utils/rhythmInsight'
@@ -123,6 +129,8 @@ defineProps<{ insight: RhythmInsightCard }>()
 }
 .ris__cap-note-key { font-size: 20rpx; color: #b54708; font-weight: 700; }
 .ris__cap-note-text { font-size: 24rpx; color: #7a2e0e; line-height: 1.5; }
+
+.ris__forecast { margin-top: 4rpx; }
 
 .ris__trace {
   display: flex;

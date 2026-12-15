@@ -63,6 +63,7 @@ describe('FA-1～FA-7 顶部摘要', () => {
     expect(trans.find('.rsb--pulse').exists()).toBe(true)
     expect(range.text()).toContain('相持未破')
     expect(trans.text()).toContain('平衡正在被打破')
+    expect(trans.text()).toContain('方向待确认')
   })
 
   it('FA-3：压档时必须有文字说明；未压档不显示压档说明', () => {
@@ -131,6 +132,29 @@ describe('FA-1～FA-7 顶部摘要', () => {
     expect(pending.find('.rsb--pending').exists()).toBe(true)
     expect(pending.text()).toContain('状态待判')
     expect(pending.find('.rbs').exists()).toBe(false)
+  })
+
+  it('恢复原有事件预判：structured 传入时新摘要渲染 ConditionalForecastBlock', () => {
+    const wrapper = mount(RhythmInsightSummary, {
+      props: {
+        insight: makeInsight({
+          structured: {
+            conditions: [{
+              horizon: 'short',
+              condition: '成交额放量（>9268亿）',
+              scenario: '放量突破压力位 3701.59-3803.06',
+              direction: 'bullish',
+              positionAction: { direction: 'hold', change: '维持', band: { text: '五成~六成' } },
+            }],
+          },
+        }),
+      },
+    })
+    expect(wrapper.find('.ris__forecast').exists()).toBe(true)
+    expect(wrapper.text()).toContain('预判')
+    expect(wrapper.text()).toContain('放量突破压力位')
+    expect(wrapper.text()).toContain('维持')
+    expect(wrapper.text()).not.toContain('观望 维持')
   })
 
   it('旧报告兼容：旧摘要字段/旧详情卡无状态字段时不崩、不出现状态/破局空壳', () => {

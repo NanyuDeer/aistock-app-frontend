@@ -106,6 +106,10 @@ describe('任务 5 · 实际详情 JSON 验收（FA-1～FA-7）', () => {
     expect(items.length).toBeLessThanOrEqual(3)
     expect(range.text()).toMatch(/[↑↓]/)
     expect(range.text()).toContain('收盘')
+    // 恢复原有事件预判：range_capped 实际详情 JSON 自带 branches → 新摘要应渲染预判块
+    expect(range.find('.ris__forecast').exists()).toBe(true)
+    expect(range.text()).toContain('预判')
+    expect(range.text()).toContain('放量突破压力位')
     const up = mountSummary('trend_up.json').wrapper
     expect(up.find('.rbs').exists()).toBe(false)
     const down = mountSummary('trend_down.json').wrapper

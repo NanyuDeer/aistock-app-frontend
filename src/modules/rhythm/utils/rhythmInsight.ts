@@ -195,26 +195,38 @@ export function toRhythmInsight(
 }
 
 /**
- * 当前焦点（纯字段派生，不调 LLM、不臆造）：
- * 1) 下一重大事件锚点 → 2) 事件窗内最近的 high/medium 事件 → 3) 首要破局条件观察对象；
- * 均无依据时返回 undefined（前端不渲染该行）。
+ * 当前焦点（纯字段派生，不调 LLM、不臆造；只用有证据的来源）：
+ * 1) 确属临近的高优先级事件（next_event_anchor.importance === "high"，分析窗本就 ≤5 交易日）；
+ * 2) 有证据的主线（mainline_snapshot.state === "established" 且有名称）；
+ * 3) 指标（break_signals 中的指标观察对象 + 阈值）；
+ * 均无依据时返回 undefined（前端不渲染该行）。中优先级/普通日程不冒充「高优先级事件」。
  */
-function deriveFocus(card: RhythmCard, targetDate: string): string | undefined {
+function deriveFocus(card: RhythmCard, _targetDate: string): string | undefined {
   const anchor = card.next_event_anchor
-  if (anchor?.title) {
+  if (anchor?.title && anchor.importance === 'high') {
     return anchor.event_date ? `${anchor.title}（${anchor.event_date}）` : anchor.title
   }
-  const events = Array.isArray(card.event_window) ? card.event_window : []
-  const candidates = events
-    .filter((e) => e && e.title && e.date && e.date >= (targetDate || ''))
-    .slice()
-    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
-  if (candidates.length) {
-    const e = candidates[0]
-    return `${e.title}（${String(e.date).slice(5)}）`
+  const mainline = card.mainline_snapshot
+  if (mainline && mainline.state === 'established' && mainline.name) {
+    const strength = mainline.strength === 'strong'
+      ? '强'
+      : mainline.strength === 'weak' ? '弱' : ''
+    const detail: string[] = []
+    if (strength) detail.push(`成立·${strength}`)
+    if (typeof mainline.excess === 'number') {
+      const sign = mainline.excess >= 0 ? '+' : ''
+      detail.push(`超额 ${sign}${mainline.excess.toFixed(2)}pct`)
+    }
+    return detail.length
+      ? `主线：${mainline.name}（${detail.join('，')}）`
+      : `主线：${mainline.name}`
   }
-  const firstSignal = (card.break_signals ?? [])[0]
-  if (firstSignal?.watch) return firstSignal.watch
+  const indicator = (card.break_signals ?? []).find((s) => s.source === 'indicator')
+  if (indicator?.watch) {
+    return indicator.threshold
+      ? `${indicator.watch}：${indicator.threshold}`
+      : indicator.watch
+  }
   return undefined
 }
 

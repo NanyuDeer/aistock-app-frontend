@@ -24,7 +24,7 @@ const META: Record<RhythmMarketState, { label: string; sub: string; icon: string
   trend_up: { label: '上升趋势', sub: '趋势确立', icon: '↑' },
   range: { label: '横盘整理', sub: '相持未破', icon: '⇄' },
   trend_down: { label: '下降趋势', sub: '趋势向下', icon: '↓' },
-  transition: { label: '转换中', sub: '平衡正在被打破', icon: '✦' },
+  transition: { label: '转换中', sub: '平衡正在被打破 · 方向待确认', icon: '✦' },
 }
 
 const visualKey = computed(() => props.state ?? 'pending')

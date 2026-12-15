@@ -234,7 +234,7 @@
                   },
                   "change": "维持",
                   "to_index": 2,
-                  "direction": "add",
+                  "direction": "hold",
                   "from_index": 2,
                   "blocked_by_gate": false
                 }

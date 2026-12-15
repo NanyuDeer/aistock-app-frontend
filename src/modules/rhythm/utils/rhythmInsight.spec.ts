@@ -265,7 +265,7 @@ test('任务 5：新卡映射输出四态/焦点/仓位/压档/破局字段；�
     final_position_text: '五成~六成',
     capped_by_state: true,
     cap_note: '原有判断可到「七成~八成」，当前横盘整理最高「五成~六成」',
-    next_event_anchor: { title: '美联储议息', event_date: '2026-12-18', days_until: 3, note: '3 天后' },
+    next_event_anchor: { title: '美联储议息', event_date: '2026-12-18', days_until: 3, note: '3 天后', importance: 'high' },
     break_signals: [
       { direction: 'down', watch: '上证指数收盘跌破短期支撑位', threshold: '收盘 ≤ 3620.50 点', source: 'indicator', expected_at: null, evidence_date: '2026-12-14' },
     ],
@@ -294,5 +294,27 @@ test('任务 5：焦点无事件时回退首要破局条件；证据不足 pendi
   const out = toRhythmInsight(card, 'morning', '2026-12-15')
   assert.equal(out?.marketState, null)
   assert.equal(out?.marketStateStatus, 'pending')
-  assert.equal(out?.focus, '上证指数收盘站上短期压力位')
+  assert.equal(out?.focus, '上证指数收盘站上短期压力位：收盘 ≥ 3700.00 点')
+})
+
+
+test('任务 5 焦点口径：中优先级日程不冒充高优先级事件；主线有证据优先于指标', () => {
+  const eventCard = makeCard({
+    market_state: 'range',
+    market_state_evidence: { status: 'ok', state: 'range' },
+    next_event_anchor: { title: '股指期货交割日', event_date: '2026-12-18', days_until: 3, note: '3 天后', importance: 'medium' },
+    mainline_snapshot: { name: '半导体', state: 'established', strength: 'strong', excess: 8.32 },
+    break_signals: [{ direction: 'down', watch: '上证指数收盘跌破短期支撑位', threshold: '收盘 ≤ 3620.50 点', source: 'indicator', expected_at: null }],
+  })
+  const out = toRhythmInsight(eventCard, 'after_close', '2026-12-15')
+  assert.equal(out?.focus, '主线：半导体（成立·强，超额 +8.32pct）')
+
+  const indicatorCard = makeCard({
+    market_state: 'transition',
+    market_state_evidence: { status: 'ok', state: 'transition' },
+    mainline_snapshot: { name: '半导体', state: 'none', strength: null, excess: 0.8 },
+    break_signals: [{ direction: 'up', watch: '向上确认：上证指数收复短期压力位', threshold: '收盘 ≥ 3700.00 点', source: 'indicator', expected_at: null }],
+  })
+  const out2 = toRhythmInsight(indicatorCard, 'after_close', '2026-12-15')
+  assert.equal(out2?.focus, '向上确认：上证指数收复短期压力位：收盘 ≥ 3700.00 点')
 })

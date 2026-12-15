@@ -214,6 +214,6 @@ describe('ConditionalForecastBlock 仓位动作：T9 闸门压制（blocked_by_g
     expect(reduce.find(ACTION).text()).toBe('减仓 -1 成')
 
     const hold = mountAction({ direction: 'hold', change: '维持' })
-    expect(hold.find(ACTION).text()).toBe('观望 维持')
+    expect(hold.find(ACTION).text()).toBe('维持')
   })
 })

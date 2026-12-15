@@ -698,6 +698,13 @@ export interface RhythmCard {
   delta?: RhythmDelta | null
   /** 变更一句话（后端已过文案校验；缺失时前端不渲染变更行） */
   delta_narrative?: string | null
+  /** 主线事实快照（当前主线结论与超额，供当前焦点提取有证据的主线） */
+  mainline_snapshot?: {
+    name?: string | null
+    excess?: number | null
+    strength?: string | null
+    state?: string | null
+  } | null
   /** 任务 5：市场四态（旧报告缺失 → 走旧布局，不显示状态/破局块） */
   market_state?: RhythmMarketState | null
   market_state_evidence?: RhythmMarketStateEvidence | null
