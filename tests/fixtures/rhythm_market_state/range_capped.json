@@ -1,0 +1,1693 @@
+{
+  "code": 0,
+  "data": {
+    "date": "2026-11-30",
+    "versions": [
+      {
+        "refresh_slot": "after_close",
+        "created_at": "2026-11-30T08:53:03.223Z",
+        "content": {
+          "evidence": {
+            "stage": "launch",
+            "position": {
+              "text": "五成~六成",
+              "index": 2,
+              "action": "add",
+              "direction": "bullish"
+            },
+            "certainty": "medium",
+            "data_missing": [],
+            "stage_reason": "情绪回升+量能配合，启动",
+            "stage_source": "computed",
+            "event_anchors": [],
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3674.49 点，20 日均线 3606.84 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "可以加仓",
+                  "status": "supporting",
+                  "judgement": "成立·强",
+                  "value_text": "半导体（成立·强）"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 89%"
+                },
+                {
+                  "key": "reversal",
+                  "effect": "不影响仓位",
+                  "status": "neutral",
+                  "judgement": "反转确认成立",
+                  "value_text": "距 ma20 +1.9%，成交额 1.48 倍，上涨占比 89%"
+                }
+              ],
+              "probe": {
+                "state": "active",
+                "break_days": 0,
+                "entered_date": "2026-11-27",
+                "last_check_date": "2026-11-30"
+              },
+              "adjust": 1,
+              "gate_hit": false,
+              "base_index": 2,
+              "final_index": 3,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [],
+              "ledger_version": "1.0",
+              "mainline_state": "established",
+              "event_off_index": 3,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "certainty_reason": "部分维度确认，待更多信号",
+            "market_state": "range",
+            "market_state_evidence": {
+              "status": "ok",
+              "state": "range",
+              "threshold_version": "ms-v1-20261215",
+              "trend_anchor": 1.0,
+              "ma_alignment": -1.3389,
+              "realized_volatility": 1.2628,
+              "volatility_percentile": 0.866667,
+              "evidence_date": "2026-11-30",
+              "missing": []
+            },
+            "break_signals": [
+              {
+                "direction": "up",
+                "watch": "上证指数收盘站上短期压力位",
+                "threshold": "收盘 ≥ 3701.59 点，且成交额 ≥ 9268 亿",
+                "source": "indicator",
+                "expected_at": null,
+                "evidence_date": "2026-11-30"
+              },
+              {
+                "direction": "down",
+                "watch": "上证指数收盘跌破短期支撑位",
+                "threshold": "收盘 ≤ 3498.63 点",
+                "source": "indicator",
+                "expected_at": null,
+                "evidence_date": "2026-11-30"
+              }
+            ],
+            "break_signals_gap": null,
+            "raw_position_index": 3,
+            "final_position_index": 2,
+            "state_cap_index": 2,
+            "capped_by_state": true,
+            "cap_note": "原有判断可到「七成~八成」，当前横盘整理最高「五成~六成」"
+          },
+          "synthesis": null,
+          "basis_date": "2026-11-30",
+          "rhythm_card": {
+            "delta": {
+              "gaps": [
+                {
+                  "key": "mainline",
+                  "unit": "pct",
+                  "to_gap": null,
+                  "from_gap": 1.69
+                }
+              ],
+              "prev": {
+                "slot": "after_close",
+                "lag_days": 1,
+                "created_at": null,
+                "target_date": "2026-11-30",
+                "slot_fallback": false
+              },
+              "stage": {
+                "to": "launch",
+                "from": "launch"
+              },
+              "review": {
+                "up_ratio": null,
+                "index_pct_chg": 1.89,
+                "prev_target_date": "2026-11-30",
+                "prev_position_text": "建议仓位：空仓观望"
+              },
+              "version": "1.0",
+              "blocking": {
+                "added": [],
+                "resolved": [
+                  "mainline"
+                ],
+                "persisting": []
+              },
+              "mainline": {
+                "to_name": "半导体",
+                "from_name": null,
+                "to_excess": 8.32,
+                "from_excess": null,
+                "strength_changed": true
+              },
+              "position": {
+                "changed": true,
+                "to_index": 3,
+                "from_index": 0
+              },
+              "default_key": "mainline"
+            },
+            "level": "normal",
+            "phase": "launch",
+            "score": 40,
+            "branches": [
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bullish",
+                  "threshold": "站稳 +0.5%"
+                },
+                "condition": {
+                  "hi": null,
+                  "lo": 9268.01,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "放量（>9268亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "放量突破压力位",
+                  "range": "3701.59-3803.06",
+                  "validity": 5,
+                  "direction": "bullish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "五成~六成"
+                  },
+                  "change": "维持",
+                  "to_index": 2,
+                  "direction": "add",
+                  "from_index": 2,
+                  "blocked_by_gate": false
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bearish",
+                  "threshold": "跌破 -0.5%"
+                },
+                "condition": {
+                  "hi": 6178.67,
+                  "lo": null,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "缩量（<6179亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "缩量回踩支撑位",
+                  "range": "3397.15-3498.63",
+                  "validity": 5,
+                  "direction": "bearish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "轻仓~三成"
+                  },
+                  "change": "-1 档",
+                  "to_index": 1,
+                  "direction": "reduce",
+                  "from_index": 2,
+                  "blocked_by_gate": false
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "neutral",
+                  "threshold": "区间震荡"
+                },
+                "condition": {
+                  "hi": 9268.01,
+                  "lo": 6178.67,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "平量",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "区间震荡",
+                  "range": "3498.63-3701.59",
+                  "validity": 5,
+                  "direction": "neutral"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "五成~六成"
+                  },
+                  "change": "维持",
+                  "to_index": 2,
+                  "direction": "hold",
+                  "from_index": 2,
+                  "blocked_by_gate": false
+                }
+              }
+            ],
+            "conflict": false,
+            "basis_status": "exact",
+            "data_missing": [],
+            "event_window": [
+              {
+                "date": "2026-12-18",
+                "type": "delivery",
+                "title": "2026-12 股指期货交割日",
+                "importance": "medium"
+              }
+            ],
+            "position_band": {
+              "text": "建议仓位：五成~六成"
+            },
+            "position_kind": "reversal_probe",
+            "causality_text": {
+              "lead": "均线震荡，主线成立·强，最后仓位定在五成~六成",
+              "lines": [
+                "原有判断可到「七成~八成」，当前横盘整理最高「五成~六成」"
+              ]
+            },
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：半导体（主线成立·强，超额 +8.32pct，数据日 2026-11-30）｜趋势未破位",
+              "reversal": {
+                "reason": "无放量阴线前置事件",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": false,
+                "mainline_breakdown": false
+              },
+              "stage_source": "computed",
+              "intraday_factors": null
+            },
+            "position_index": 2,
+            "basis_data_date": "20261130",
+            "delta_narrative": "主线缺口1.69个百分点已补，半导体超额8.32个百分点，主线切换为主因",
+            "event_high_hint": "",
+            "intraday_signal": null,
+            "policy_catalyst": {
+              "active": true,
+              "headline": "新华时评｜稳市场才能更好稳预期强信心",
+              "hit_date": "2026-11-30",
+              "matched_theme": [
+                "资本市场",
+                "增量政策",
+                "平准基金",
+                "流动性",
+                "汇金",
+                "增持回购"
+              ],
+              "matched_subject": [
+                "国务院常务会议"
+              ],
+              "threshold_version": "rv1-20261130"
+            },
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "value_text": "收盘 3674.49 点，20 日均线 3606.84 点",
+                  "judgement": "震荡",
+                  "effect": "按两成打底",
+                  "status": "neutral"
+                },
+                {
+                  "key": "mainline",
+                  "value_text": "半导体（成立·强）",
+                  "judgement": "成立·强",
+                  "effect": "可以加仓",
+                  "status": "supporting"
+                },
+                {
+                  "key": "event",
+                  "value_text": "没有事件，距事件天数也算不出",
+                  "judgement": "数据缺失",
+                  "effect": "不影响仓位",
+                  "status": "missing"
+                },
+                {
+                  "key": "breadth",
+                  "value_text": "上涨占比 89%",
+                  "judgement": "偏强",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral"
+                },
+                {
+                  "key": "reversal",
+                  "value_text": "距 ma20 +1.9%，成交额 1.48 倍，上涨占比 89%",
+                  "judgement": "反转确认成立",
+                  "effect": "不影响仓位",
+                  "status": "neutral"
+                },
+                {
+                  "key": "market_state",
+                  "value_text": "市场状态：横盘整理（上限五成~六成）",
+                  "judgement": "横盘整理",
+                  "effect": "原有判断可到「七成~八成」，当前横盘整理最高「五成~六成」",
+                  "status": "blocking"
+                }
+              ],
+              "base_index": 2,
+              "adjust": 1,
+              "final_index": 2,
+              "gate_hit": false,
+              "mainline_breakdown": false,
+              "insufficient": false,
+              "gate_blocked": false,
+              "mainline_state": "established",
+              "event_off_index": 3,
+              "event_applied_kind": null,
+              "watch_points": [],
+              "probe": {
+                "state": "active",
+                "entered_date": "2026-11-27",
+                "break_days": 0,
+                "last_check_date": "2026-11-30"
+              },
+              "raw_index": 3,
+              "state_cap_index": 2,
+              "market_state": "range",
+              "capped_by_state": true,
+              "ledger_version": "1.0"
+            },
+            "position_source": "after_close_base",
+            "reversal_confirm": {
+              "ma20": 3606.84,
+              "close": 3674.4922,
+              "day_pct": 1.89,
+              "missing": [],
+              "confirmed": true,
+              "conditions": {
+                "price": true,
+                "volume": true,
+                "breadth": true
+              },
+              "amount_ratio": 1.48,
+              "ma20_gap_pct": 1.88,
+              "breadth_ratio": 0.8888490498386519,
+              "threshold_version": "rv1-20261130",
+              "reclaimed_days_ago": 2
+            },
+            "temperature_note": "情绪温度 90.5（近 7 日 +50.0）",
+            "mainline_snapshot": {
+              "name": "半导体",
+              "state": "established",
+              "excess": 8.32,
+              "strength": "strong"
+            },
+            "next_event_anchor": null,
+            "temperature_series": [
+              {
+                "date": "2026-11-20",
+                "score": 40.5
+              },
+              {
+                "date": "2026-11-23",
+                "score": 83
+              },
+              {
+                "date": "2026-11-24",
+                "score": 65.8
+              },
+              {
+                "date": "2026-11-25",
+                "score": 50.2
+              },
+              {
+                "date": "2026-11-26",
+                "score": 64.5
+              },
+              {
+                "date": "2026-11-27",
+                "score": 90.5
+              },
+              {
+                "date": "2026-11-30",
+                "score": 90.5
+              }
+            ],
+            "event_source_missing": false,
+            "event_window_near_end_date": "2026-12-07",
+            "market_state": "range",
+            "market_state_evidence": {
+              "status": "ok",
+              "state": "range",
+              "threshold_version": "ms-v1-20261215",
+              "trend_anchor": 1.0,
+              "ma_alignment": -1.3389,
+              "realized_volatility": 1.2628,
+              "volatility_percentile": 0.866667,
+              "evidence_date": "2026-11-30",
+              "missing": []
+            },
+            "raw_position_index": 3,
+            "raw_position_text": "七成~八成",
+            "final_position_index": 2,
+            "final_position_text": "五成~六成",
+            "state_cap_index": 2,
+            "capped_by_state": true,
+            "cap_note": "原有判断可到「七成~八成」，当前横盘整理最高「五成~六成」",
+            "break_signals": [
+              {
+                "direction": "up",
+                "watch": "上证指数收盘站上短期压力位",
+                "threshold": "收盘 ≥ 3701.59 点，且成交额 ≥ 9268 亿",
+                "source": "indicator",
+                "expected_at": null,
+                "evidence_date": "2026-11-30"
+              },
+              {
+                "direction": "down",
+                "watch": "上证指数收盘跌破短期支撑位",
+                "threshold": "收盘 ≤ 3498.63 点",
+                "source": "indicator",
+                "expected_at": null,
+                "evidence_date": "2026-11-30"
+              }
+            ],
+            "break_signals_gap": null
+          },
+          "target_date": "2026-11-30",
+          "refresh_slot": "after_close",
+          "schema_version": "1.0",
+          "synthesis_available": false
+        }
+      },
+      {
+        "refresh_slot": "tail",
+        "created_at": "2026-11-29T22:30:12.053Z",
+        "content": {
+          "evidence": {
+            "stage": "launch",
+            "position": {
+              "text": "空仓观望",
+              "index": 0,
+              "action": "hold",
+              "direction": "neutral"
+            },
+            "certainty": "medium",
+            "data_missing": [
+              "盘中数据不可用，仓位这次没有跟着改",
+              "没有上一条节奏卡可比，这次不显示变化"
+            ],
+            "stage_reason": "沿用午间判断（2026-11-27）：沿用盘前判断（2026-11-27）：沿用收盘判断（2026-11-27）：情绪回升+量能配合，启动",
+            "stage_source": "inherited_basis",
+            "event_anchors": [],
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3606.49 点，20 日均线 3605.01 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "直接压到空仓",
+                  "status": "blocking",
+                  "judgement": "没有出现",
+                  "value_text": "无清晰主线"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 97%"
+                }
+              ],
+              "adjust": 0,
+              "gate_hit": false,
+              "base_index": 0,
+              "final_index": 0,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [
+                {
+                  "gap": {
+                    "gap": 1.69,
+                    "key": "mainline",
+                    "unit": "pct",
+                    "target": -9.9,
+                    "current": -11.59,
+                    "direction": "up"
+                  },
+                  "key": "mainline",
+                  "condition": "某个板块近 5 天超额领先第二名 2.0 个百分点以上",
+                  "candidates": [
+                    {
+                      "name": "创新药",
+                      "excess": -11.59
+                    },
+                    {
+                      "name": "AI 算力",
+                      "excess": -11.9
+                    },
+                    {
+                      "name": "AI 应用",
+                      "excess": -12.56
+                    }
+                  ],
+                  "current_text": "最高 -11.6 个百分点（还差 11.6 个百分点）",
+                  "sufficient_alone": true
+                }
+              ],
+              "ledger_version": "1.0",
+              "mainline_state": "none",
+              "event_off_index": 0,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "certainty_reason": "部分维度确认，待更多信号"
+          },
+          "synthesis": null,
+          "basis_date": "2026-11-27",
+          "rhythm_card": {
+            "delta": null,
+            "level": "normal",
+            "phase": "launch",
+            "score": 40,
+            "branches": [
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bullish",
+                  "threshold": "站稳 +0.5%"
+                },
+                "condition": {
+                  "hi": null,
+                  "lo": 9119.59,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "放量（>9120亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "放量突破压力位",
+                  "range": "3701.59-3803.95",
+                  "validity": 5,
+                  "direction": "bullish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "五成~六成"
+                  },
+                  "change": "+2 档",
+                  "to_index": 2,
+                  "direction": "add",
+                  "from_index": 0,
+                  "blocked_by_gate": false
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bearish",
+                  "threshold": "跌破 -0.5%"
+                },
+                "condition": {
+                  "hi": 6079.73,
+                  "lo": null,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "缩量（<6080亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "缩量回踩支撑位",
+                  "range": "3394.50-3496.86",
+                  "validity": 5,
+                  "direction": "bearish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "空仓观望"
+                  },
+                  "change": "维持",
+                  "to_index": 0,
+                  "direction": "reduce",
+                  "from_index": 0,
+                  "blocked_by_gate": false
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "neutral",
+                  "threshold": "区间震荡"
+                },
+                "condition": {
+                  "hi": 9119.59,
+                  "lo": 6079.73,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "平量",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "区间震荡",
+                  "range": "3496.86-3701.59",
+                  "validity": 5,
+                  "direction": "neutral"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "空仓观望"
+                  },
+                  "change": "维持",
+                  "to_index": 0,
+                  "direction": "hold",
+                  "from_index": 0,
+                  "blocked_by_gate": false
+                }
+              }
+            ],
+            "conflict": false,
+            "data_missing": [
+              "盘中数据不可用，仓位这次没有跟着改",
+              "没有上一条节奏卡可比，这次不显示变化"
+            ],
+            "event_window": [
+              {
+                "date": "2026-12-18",
+                "type": "delivery",
+                "title": "2026-12 股指期货交割日",
+                "importance": "medium"
+              }
+            ],
+            "position_band": {
+              "text": "建议仓位：空仓观望"
+            },
+            "causality_text": {
+              "lead": "目前只卡在这一条",
+              "lines": [
+                "没有板块近 5 天超额领先第二名 2.0 个百分点以上，主线未成立"
+              ]
+            },
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：无清晰主线｜趋势未破位",
+              "reversal": {
+                "reason": "无放量阴线前置事件",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": false,
+                "mainline_breakdown": null
+              },
+              "stage_source": "inherited_basis",
+              "intraday_factors": {
+                "intr_pct": null,
+                "intr_ma20": null,
+                "intr_close": null,
+                "intr_ratio": null,
+                "captured_at": "2026-11-30T14:25:10.003019+08:00",
+                "mainline_pct": null,
+                "triggered_rules": [],
+                "threshold_version": "v1-20261104"
+              }
+            },
+            "position_index": 0,
+            "basis_data_date": "20261127",
+            "delta_narrative": null,
+            "event_high_hint": "",
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3606.49 点，20 日均线 3605.01 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "直接压到空仓",
+                  "status": "blocking",
+                  "judgement": "没有出现",
+                  "value_text": "无清晰主线"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 97%"
+                }
+              ],
+              "adjust": 0,
+              "gate_hit": false,
+              "base_index": 0,
+              "final_index": 0,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [
+                {
+                  "gap": {
+                    "gap": 1.69,
+                    "key": "mainline",
+                    "unit": "pct",
+                    "target": -9.9,
+                    "current": -11.59,
+                    "direction": "up"
+                  },
+                  "key": "mainline",
+                  "condition": "某个板块近 5 天超额领先第二名 2.0 个百分点以上",
+                  "candidates": [
+                    {
+                      "name": "创新药",
+                      "excess": -11.59
+                    },
+                    {
+                      "name": "AI 算力",
+                      "excess": -11.9
+                    },
+                    {
+                      "name": "AI 应用",
+                      "excess": -12.56
+                    }
+                  ],
+                  "current_text": "最高 -11.6 个百分点（还差 11.6 个百分点）",
+                  "sufficient_alone": true
+                }
+              ],
+              "ledger_version": "1.0",
+              "mainline_state": "none",
+              "event_off_index": 0,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "position_source": null,
+            "temperature_note": "情绪温度 90.5（近 7 日 +58.0）",
+            "mainline_snapshot": {
+              "name": null,
+              "state": "none",
+              "excess": null,
+              "strength": null
+            },
+            "next_event_anchor": null,
+            "temperature_series": [
+              {
+                "date": "2026-11-19",
+                "score": 32.5
+              },
+              {
+                "date": "2026-11-20",
+                "score": 40.5
+              },
+              {
+                "date": "2026-11-23",
+                "score": 83
+              },
+              {
+                "date": "2026-11-24",
+                "score": 65.8
+              },
+              {
+                "date": "2026-11-25",
+                "score": 50.2
+              },
+              {
+                "date": "2026-11-26",
+                "score": 64.5
+              },
+              {
+                "date": "2026-11-27",
+                "score": 90.5
+              }
+            ],
+            "event_source_missing": false,
+            "event_window_near_end_date": "2026-12-07"
+          },
+          "target_date": "2026-11-30",
+          "refresh_slot": "tail",
+          "schema_version": "1.0",
+          "synthesis_available": false
+        }
+      },
+      {
+        "refresh_slot": "midday",
+        "created_at": "2026-11-29T20:30:17.339Z",
+        "content": {
+          "evidence": {
+            "stage": "launch",
+            "position": {
+              "text": "空仓观望",
+              "index": 0,
+              "action": "hold",
+              "direction": "neutral"
+            },
+            "certainty": "medium",
+            "data_missing": [
+              "盘中数据不可用，仓位这次没有跟着改"
+            ],
+            "stage_reason": "沿用盘前判断（2026-11-27）：沿用收盘判断（2026-11-27）：情绪回升+量能配合，启动",
+            "stage_source": "inherited_basis",
+            "event_anchors": [],
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3606.49 点，20 日均线 3605.01 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "直接压到空仓",
+                  "status": "blocking",
+                  "judgement": "没有出现",
+                  "value_text": "无清晰主线"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 97%"
+                }
+              ],
+              "adjust": 0,
+              "gate_hit": false,
+              "base_index": 0,
+              "final_index": 0,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [
+                {
+                  "gap": {
+                    "gap": 1.69,
+                    "key": "mainline",
+                    "unit": "pct",
+                    "target": -9.9,
+                    "current": -11.59,
+                    "direction": "up"
+                  },
+                  "key": "mainline",
+                  "condition": "某个板块近 5 天超额领先第二名 2.0 个百分点以上",
+                  "candidates": [
+                    {
+                      "name": "创新药",
+                      "excess": -11.59
+                    },
+                    {
+                      "name": "AI 算力",
+                      "excess": -11.9
+                    },
+                    {
+                      "name": "AI 应用",
+                      "excess": -12.56
+                    }
+                  ],
+                  "current_text": "最高 -11.6 个百分点（还差 11.6 个百分点）",
+                  "sufficient_alone": true
+                }
+              ],
+              "ledger_version": "1.0",
+              "mainline_state": "none",
+              "event_off_index": 0,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "certainty_reason": "部分维度确认，待更多信号"
+          },
+          "synthesis": null,
+          "basis_date": "2026-11-27",
+          "rhythm_card": {
+            "delta": {
+              "gaps": [
+                {
+                  "key": "mainline",
+                  "unit": "pct",
+                  "to_gap": 1.69,
+                  "from_gap": 1.69
+                }
+              ],
+              "prev": {
+                "slot": "morning",
+                "lag_days": 0,
+                "created_at": null,
+                "target_date": "2026-11-30",
+                "slot_fallback": false
+              },
+              "stage": {
+                "to": "launch",
+                "from": "launch"
+              },
+              "review": null,
+              "version": "1.0",
+              "blocking": {
+                "added": [],
+                "resolved": [],
+                "persisting": [
+                  "mainline"
+                ]
+              },
+              "mainline": {
+                "to_name": null,
+                "from_name": null,
+                "to_excess": null,
+                "from_excess": null,
+                "strength_changed": false
+              },
+              "position": {
+                "changed": false,
+                "to_index": 0,
+                "from_index": 0
+              },
+              "default_key": "none"
+            },
+            "level": "normal",
+            "phase": "launch",
+            "score": 40,
+            "branches": [
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bullish",
+                  "threshold": "站稳 +0.5%"
+                },
+                "condition": {
+                  "hi": null,
+                  "lo": 9119.59,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "放量（>9120亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "放量突破压力位",
+                  "range": "3701.59-3803.95",
+                  "validity": 5,
+                  "direction": "bullish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "五成~六成"
+                  },
+                  "change": "+2 档",
+                  "to_index": 2,
+                  "direction": "add",
+                  "from_index": 0,
+                  "blocked_by_gate": false
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bearish",
+                  "threshold": "跌破 -0.5%"
+                },
+                "condition": {
+                  "hi": 6079.73,
+                  "lo": null,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "缩量（<6080亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "缩量回踩支撑位",
+                  "range": "3394.50-3496.86",
+                  "validity": 5,
+                  "direction": "bearish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "空仓观望"
+                  },
+                  "change": "维持",
+                  "to_index": 0,
+                  "direction": "reduce",
+                  "from_index": 0,
+                  "blocked_by_gate": false
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "neutral",
+                  "threshold": "区间震荡"
+                },
+                "condition": {
+                  "hi": 9119.59,
+                  "lo": 6079.73,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "平量",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "区间震荡",
+                  "range": "3496.86-3701.59",
+                  "validity": 5,
+                  "direction": "neutral"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "空仓观望"
+                  },
+                  "change": "维持",
+                  "to_index": 0,
+                  "direction": "hold",
+                  "from_index": 0,
+                  "blocked_by_gate": false
+                }
+              }
+            ],
+            "conflict": false,
+            "data_missing": [
+              "盘中数据不可用，仓位这次没有跟着改"
+            ],
+            "event_window": [
+              {
+                "date": "2026-12-18",
+                "type": "delivery",
+                "title": "2026-12 股指期货交割日",
+                "importance": "medium"
+              }
+            ],
+            "position_band": {
+              "text": "建议仓位：空仓观望"
+            },
+            "causality_text": {
+              "lead": "目前只卡在这一条",
+              "lines": [
+                "没有板块近 5 天超额领先第二名 2.0 个百分点以上，主线未成立"
+              ]
+            },
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：无清晰主线｜趋势未破位",
+              "reversal": {
+                "reason": "无放量阴线前置事件",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": false,
+                "mainline_breakdown": null
+              },
+              "stage_source": "inherited_basis",
+              "intraday_factors": {
+                "intr_pct": null,
+                "intr_ma20": null,
+                "intr_close": null,
+                "intr_ratio": null,
+                "captured_at": "2026-11-30T12:25:10.003277+08:00",
+                "mainline_pct": null,
+                "triggered_rules": [],
+                "threshold_version": "v1-20261104"
+              }
+            },
+            "position_index": 0,
+            "basis_data_date": "20261127",
+            "delta_narrative": "无实质变化，主线缺口维持1.69个百分点，位置与阶段未变",
+            "event_high_hint": "",
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3606.49 点，20 日均线 3605.01 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "直接压到空仓",
+                  "status": "blocking",
+                  "judgement": "没有出现",
+                  "value_text": "无清晰主线"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 97%"
+                }
+              ],
+              "adjust": 0,
+              "gate_hit": false,
+              "base_index": 0,
+              "final_index": 0,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [
+                {
+                  "gap": {
+                    "gap": 1.69,
+                    "key": "mainline",
+                    "unit": "pct",
+                    "target": -9.9,
+                    "current": -11.59,
+                    "direction": "up"
+                  },
+                  "key": "mainline",
+                  "condition": "某个板块近 5 天超额领先第二名 2.0 个百分点以上",
+                  "candidates": [
+                    {
+                      "name": "创新药",
+                      "excess": -11.59
+                    },
+                    {
+                      "name": "AI 算力",
+                      "excess": -11.9
+                    },
+                    {
+                      "name": "AI 应用",
+                      "excess": -12.56
+                    }
+                  ],
+                  "current_text": "最高 -11.6 个百分点（还差 11.6 个百分点）",
+                  "sufficient_alone": true
+                }
+              ],
+              "ledger_version": "1.0",
+              "mainline_state": "none",
+              "event_off_index": 0,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "position_source": "intraday_unavailable",
+            "temperature_note": "情绪温度 90.5（近 7 日 +58.0）",
+            "mainline_snapshot": {
+              "name": null,
+              "state": "none",
+              "excess": null,
+              "strength": null
+            },
+            "next_event_anchor": null,
+            "temperature_series": [
+              {
+                "date": "2026-11-19",
+                "score": 32.5
+              },
+              {
+                "date": "2026-11-20",
+                "score": 40.5
+              },
+              {
+                "date": "2026-11-23",
+                "score": 83
+              },
+              {
+                "date": "2026-11-24",
+                "score": 65.8
+              },
+              {
+                "date": "2026-11-25",
+                "score": 50.2
+              },
+              {
+                "date": "2026-11-26",
+                "score": 64.5
+              },
+              {
+                "date": "2026-11-27",
+                "score": 90.5
+              }
+            ],
+            "event_source_missing": false,
+            "event_window_near_end_date": "2026-12-07"
+          },
+          "target_date": "2026-11-30",
+          "refresh_slot": "midday",
+          "schema_version": "1.0",
+          "synthesis_available": false
+        }
+      },
+      {
+        "refresh_slot": "morning",
+        "created_at": "2026-11-29T17:00:50.940Z",
+        "content": {
+          "evidence": {
+            "stage": "launch",
+            "position": {
+              "text": "空仓观望",
+              "index": 0,
+              "action": "hold",
+              "direction": "neutral"
+            },
+            "certainty": "low",
+            "data_missing": [
+              "涨跌家数数据缺失（当天没有收盘统计）"
+            ],
+            "stage_reason": "沿用收盘判断（2026-11-27）：情绪回升+量能配合，启动",
+            "stage_source": "inherited_basis",
+            "event_anchors": [],
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3606.49 点，20 日均线 3605.01 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "直接压到空仓",
+                  "status": "blocking",
+                  "judgement": "没有出现",
+                  "value_text": "无清晰主线"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 97%"
+                }
+              ],
+              "adjust": 0,
+              "gate_hit": false,
+              "base_index": 0,
+              "final_index": 0,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [
+                {
+                  "gap": {
+                    "gap": 1.69,
+                    "key": "mainline",
+                    "unit": "pct",
+                    "target": -9.9,
+                    "current": -11.59,
+                    "direction": "up"
+                  },
+                  "key": "mainline",
+                  "condition": "某个板块近 5 天超额领先第二名 2.0 个百分点以上",
+                  "candidates": [
+                    {
+                      "name": "创新药",
+                      "excess": -11.59
+                    },
+                    {
+                      "name": "AI 算力",
+                      "excess": -11.9
+                    },
+                    {
+                      "name": "AI 应用",
+                      "excess": -12.56
+                    }
+                  ],
+                  "current_text": "最高 -11.6 个百分点（还差 11.6 个百分点）",
+                  "sufficient_alone": true
+                }
+              ],
+              "ledger_version": "1.0",
+              "mainline_state": "none",
+              "event_off_index": 0,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "certainty_reason": "多空未共振，观望"
+          },
+          "synthesis": null,
+          "basis_date": "2026-11-27",
+          "rhythm_card": {
+            "delta": {
+              "gaps": [
+                {
+                  "key": "mainline",
+                  "unit": "pct",
+                  "to_gap": 1.69,
+                  "from_gap": 1.69
+                }
+              ],
+              "prev": {
+                "slot": "after_close",
+                "lag_days": 0,
+                "created_at": null,
+                "target_date": "2026-11-30",
+                "slot_fallback": false
+              },
+              "stage": {
+                "to": "launch",
+                "from": "launch"
+              },
+              "review": null,
+              "version": "1.0",
+              "blocking": {
+                "added": [],
+                "resolved": [],
+                "persisting": [
+                  "mainline"
+                ]
+              },
+              "mainline": {
+                "to_name": null,
+                "from_name": null,
+                "to_excess": null,
+                "from_excess": null,
+                "strength_changed": false
+              },
+              "position": {
+                "changed": false,
+                "to_index": 0,
+                "from_index": 0
+              },
+              "default_key": "none"
+            },
+            "level": "normal",
+            "phase": "launch",
+            "score": 40,
+            "branches": [
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bullish",
+                  "threshold": "站稳 +0.5%"
+                },
+                "condition": {
+                  "hi": null,
+                  "lo": 9119.59,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "放量（>9120亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "放量突破压力位",
+                  "range": "3701.59-3803.95",
+                  "validity": 5,
+                  "direction": "bullish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "五成~六成"
+                  },
+                  "change": "+2 档",
+                  "to_index": 2,
+                  "direction": "add",
+                  "from_index": 0,
+                  "blocked_by_gate": false
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bearish",
+                  "threshold": "跌破 -0.5%"
+                },
+                "condition": {
+                  "hi": 6079.73,
+                  "lo": null,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "缩量（<6080亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "缩量回踩支撑位",
+                  "range": "3394.50-3496.86",
+                  "validity": 5,
+                  "direction": "bearish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "空仓观望"
+                  },
+                  "change": "维持",
+                  "to_index": 0,
+                  "direction": "reduce",
+                  "from_index": 0,
+                  "blocked_by_gate": false
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "neutral",
+                  "threshold": "区间震荡"
+                },
+                "condition": {
+                  "hi": 9119.59,
+                  "lo": 6079.73,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "平量",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "区间震荡",
+                  "range": "3496.86-3701.59",
+                  "validity": 5,
+                  "direction": "neutral"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "空仓观望"
+                  },
+                  "change": "维持",
+                  "to_index": 0,
+                  "direction": "hold",
+                  "from_index": 0,
+                  "blocked_by_gate": false
+                }
+              }
+            ],
+            "conflict": false,
+            "data_missing": [
+              "涨跌家数数据缺失（当天没有收盘统计）"
+            ],
+            "event_window": [
+              {
+                "date": "2026-12-18",
+                "type": "delivery",
+                "title": "2026-12 股指期货交割日",
+                "importance": "medium"
+              }
+            ],
+            "position_band": {
+              "text": "建议仓位：空仓观望"
+            },
+            "causality_text": {
+              "lead": "目前只卡在这一条",
+              "lines": [
+                "没有板块近 5 天超额领先第二名 2.0 个百分点以上，主线未成立"
+              ]
+            },
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：无清晰主线｜趋势未破位",
+              "reversal": {
+                "reason": "无放量阴线前置事件",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": false,
+                "mainline_breakdown": null
+              },
+              "stage_source": "inherited_basis",
+              "intraday_factors": null
+            },
+            "position_index": 0,
+            "basis_data_date": "20261127",
+            "delta_narrative": "主线缺口维持1.69个百分点，位置与阶段未变，主线压制仍在",
+            "event_high_hint": "",
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3606.49 点，20 日均线 3605.01 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "直接压到空仓",
+                  "status": "blocking",
+                  "judgement": "没有出现",
+                  "value_text": "无清晰主线"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 97%"
+                }
+              ],
+              "adjust": 0,
+              "gate_hit": false,
+              "base_index": 0,
+              "final_index": 0,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [
+                {
+                  "gap": {
+                    "gap": 1.69,
+                    "key": "mainline",
+                    "unit": "pct",
+                    "target": -9.9,
+                    "current": -11.59,
+                    "direction": "up"
+                  },
+                  "key": "mainline",
+                  "condition": "某个板块近 5 天超额领先第二名 2.0 个百分点以上",
+                  "candidates": [
+                    {
+                      "name": "创新药",
+                      "excess": -11.59
+                    },
+                    {
+                      "name": "AI 算力",
+                      "excess": -11.9
+                    },
+                    {
+                      "name": "AI 应用",
+                      "excess": -12.56
+                    }
+                  ],
+                  "current_text": "最高 -11.6 个百分点（还差 11.6 个百分点）",
+                  "sufficient_alone": true
+                }
+              ],
+              "ledger_version": "1.0",
+              "mainline_state": "none",
+              "event_off_index": 0,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "position_source": "inherited_basis",
+            "temperature_note": "情绪温度 90.5（近 7 日 +58.0）",
+            "mainline_snapshot": {
+              "name": null,
+              "state": "none",
+              "excess": null,
+              "strength": null
+            },
+            "next_event_anchor": null,
+            "temperature_series": [
+              {
+                "date": "2026-11-19",
+                "score": 32.5
+              },
+              {
+                "date": "2026-11-20",
+                "score": 40.5
+              },
+              {
+                "date": "2026-11-23",
+                "score": 83
+              },
+              {
+                "date": "2026-11-24",
+                "score": 65.8
+              },
+              {
+                "date": "2026-11-25",
+                "score": 50.2
+              },
+              {
+                "date": "2026-11-26",
+                "score": 64.5
+              },
+              {
+                "date": "2026-11-27",
+                "score": 90.5
+              }
+            ],
+            "event_source_missing": false,
+            "event_window_near_end_date": "2026-12-07"
+          },
+          "target_date": "2026-11-30",
+          "refresh_slot": "morning",
+          "schema_version": "1.0",
+          "synthesis_available": false
+        }
+      }
+    ]
+  },
+  "_fixture": {
+    "source": "production detail JSON 2026-11-30 + frozen Tushare index_daily",
+    "mode": "historical_reconstruction"
+  }
+}

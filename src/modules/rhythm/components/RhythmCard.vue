@@ -11,6 +11,10 @@
          不再展示 score 数字 / 情绪周期 chip / 情绪温度区块——temperature_series 字段与判定链路保留，
          仅从主视觉移除（spec §3：温度是 detect_stage 的判定因子，不是上屏结论）。 -->
     <view class="rc-main">
+      <!-- 任务 5：市场状态在最上面（状态 > 仓位；证据不足显示待判） -->
+      <view v-if="card.market_state || card.market_state_evidence" class="rc-state">
+        <RhythmStateBadge :state="card.market_state ?? null" :status="card.market_state_evidence?.status ?? null" />
+      </view>
       <view class="rc-bandline">
         <view class="rc-tier" :class="{ 'rc-tier--missing': card.position_index == null }" :style="{ background: positionColor(card.position_index) }">
           <text class="rc-tier-text">{{ positionShort(card.position_index) || '—' }}</text>
@@ -25,6 +29,11 @@
       <view class="rc-intraday" v-if="showIntradayWindow">
         <text class="rc-intraday-text">{{ card.intraday_signal?.text }}</text>
       </view>
+      <!-- FA-3：被状态上限压制时说明原因（后端 cap_note 原样展示） -->
+      <view v-if="card.capped_by_state && card.cap_note" class="rc-cap-note">
+        <text class="rc-cap-note-key">为何压档</text>
+        <text class="rc-cap-note-text">{{ card.cap_note }}</text>
+      </view>
       <!-- 「无主线即空仓」：整个仓位系统最反直觉的规则，必须作为 L1 档位的配套说明可见（spec §5.2 / 验收 7） -->
       <view class="rc-rule">
         <text class="rc-rule-text">无清晰主线时档位强制为空仓</text>
@@ -35,6 +44,13 @@
         <text v-if="refreshSlot">{{ refreshSlotLabel }}</text>
       </view>
     </view>
+
+    <!-- 任务 5：破局条件（仅横盘/转换态显示，最多 3 条，日期缺失显示「待定」） -->
+    <RhythmBreakSignals
+      :state="card.market_state ?? null"
+      :signals="card.break_signals ?? null"
+      :gap="card.break_signals_gap ?? ''"
+    />
 
     <!-- 变奏观察点（spec §6）：只展示后端反解出的「当前未满足项」，最多 3 条。
          排序由后端保证（sufficient_alone 优先 → gate > mainline > event），前端不重排。 -->
@@ -141,6 +157,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { groupEventWindow } from '../utils/rhythmEventWindow'
+import RhythmStateBadge from './RhythmStateBadge.vue'
+import RhythmBreakSignals from './RhythmBreakSignals.vue'
 import { positionColor, positionShort } from '@/shared/utils/rhythmColors'
 import type { RhythmCard as RhythmCardData, RhythmWatchPoint } from '@/shared/api/modules/agent'
 
@@ -318,4 +336,19 @@ function candidateText(wp: RhythmWatchPoint): string {
 .rc-missing-item { display: block; font-size: 22rpx; color: $ink-soft; margin-bottom: 6rpx; }
 
 .rc-disclaimer { margin-top: 16rpx; font-size: 22rpx; color: $ink-soft; text-align: center; padding-top: 20rpx; border-top: 1rpx solid $line; }
+
+.rc-state { margin-bottom: 14rpx; }
+.rc-cap-note {
+  margin-top: 14rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 12rpx;
+  background: #fffaeb;
+  border: 1rpx solid #f79009;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+.rc-cap-note-key { font-size: 20rpx; color: #b54708; font-weight: 700; }
+.rc-cap-note-text { font-size: 24rpx; color: #7a2e0e; line-height: 1.5; }
+
 </style>

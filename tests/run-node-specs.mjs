@@ -74,7 +74,8 @@ const VITEST_CONFIG = join(REPO, 'vitest.config.ts')
  *    （index.spec.ts 新增 2 条）→ 采集总数 303 → 305，实测 305/305/0。
  *  修改此常量须同时更新本注释说明的"已知残余失败"状态；若 README/项目记忆记录了该基线，需一并同步。 */
 // 2026-11-24：热门股完整窗口与source_details透传回归新增1项，305 → 306。
-const EXPECTED_BASELINE = '306/306/0'
+// 2026-12-15：任务5 节奏四态映射新增 2 条 node 单测（rhythmInsight.spec.ts），306 → 308。
+const EXPECTED_BASELINE = '308/308/0'
 
 /** 递归枚举目录下全部 *.spec.ts（绝对路径） */
 function walkSpecs(dir) {

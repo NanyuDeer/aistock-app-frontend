@@ -516,7 +516,7 @@ export interface RhythmBranch {
  * status 语义：blocking 正在压低档位 / neutral 有数据无影响 / supporting 抬高档位 /
  * **missing 数据不可用（不得当作 neutral，前端须显式标注「数据不可用」而非隐藏该行）**。
  */
-export type RhythmLedgerItemKey = 'trend' | 'mainline' | 'event' | 'breadth' | 'retreat'
+export type RhythmLedgerItemKey = 'trend' | 'mainline' | 'event' | 'breadth' | 'retreat' | 'market_state'
 export type RhythmLedgerItemStatus = 'blocking' | 'neutral' | 'supporting' | 'missing'
 export interface RhythmLedgerItem {
   key: RhythmLedgerItemKey
@@ -568,6 +568,12 @@ export interface RhythmPositionLedger {
   mainline_state?: 'established' | 'none' | 'unavailable' | null
   watch_points?: RhythmWatchPoint[]
   ledger_version?: string
+  /** 任务 5：本槽执行完现行规则后的 0–4 档位（旧报告缺省 null） */
+  raw_index?: number | null
+  /** 任务 5：四态上限档位（4/2/1/1；旧报告缺省 null） */
+  state_cap_index?: number | null
+  market_state?: RhythmMarketState | null
+  capped_by_state?: boolean
 }
 
 /** 溯源文案（Python 侧 render_causality 确定性生成）：前端原样展示，禁拼接/禁推断阈值 */
@@ -623,6 +629,33 @@ export interface RhythmDelta {
   version?: string
 }
 
+/** 市场四态（任务 5）：上升 / 横盘 / 下降 / 转换中 */
+export type RhythmMarketState = 'trend_up' | 'range' | 'trend_down' | 'transition'
+export type RhythmMarketStateStatus = 'ok' | 'pending'
+
+export interface RhythmBreakSignal {
+  direction: 'up' | 'down'
+  watch: string
+  threshold: string
+  source: 'calendar' | 'indicator' | 'event'
+  /** 预计时间；null/缺失 → 前端显示「待定」 */
+  expected_at?: string | null
+  /** 证据日（阈值来源的行情日） */
+  evidence_date?: string
+}
+
+export interface RhythmMarketStateEvidence {
+  status: RhythmMarketStateStatus
+  state?: RhythmMarketState | null
+  threshold_version?: string
+  trend_anchor?: number | null
+  ma_alignment?: number | null
+  realized_volatility?: number | null
+  volatility_percentile?: number | null
+  evidence_date?: string | null
+  missing?: string[]
+}
+
 export interface RhythmCard {
   /** @deprecated 2026-11 起废弃上屏：仅为未升级客户端保留，前端零引用（上色改取 position_index） */
   score?: number | null
@@ -665,6 +698,18 @@ export interface RhythmCard {
   delta?: RhythmDelta | null
   /** 变更一句话（后端已过文案校验；缺失时前端不渲染变更行） */
   delta_narrative?: string | null
+  /** 任务 5：市场四态（旧报告缺失 → 走旧布局，不显示状态/破局块） */
+  market_state?: RhythmMarketState | null
+  market_state_evidence?: RhythmMarketStateEvidence | null
+  raw_position_index?: number | null
+  raw_position_text?: string | null
+  final_position_index?: number | null
+  final_position_text?: string | null
+  state_cap_index?: number | null
+  capped_by_state?: boolean
+  cap_note?: string | null
+  break_signals?: RhythmBreakSignal[] | null
+  break_signals_gap?: string | null
 }
 export interface RhythmMasterContent {
   /** @deprecated 节奏大师不产双层 schema（spec §5.9 登记废止 08-29 的 2.0 要求）；该槽为历史契约遗留，勿新增消费方 */

@@ -1,0 +1,354 @@
+{
+  "code": 0,
+  "data": {
+    "date": "2026-02-25",
+    "versions": [
+      {
+        "refresh_slot": "after_close",
+        "created_at": "2026-02-24T09:30:00.000Z",
+        "content": {
+          "schema_version": "1.0",
+          "target_date": "2026-02-25",
+          "basis_date": "2026-02-24",
+          "refresh_slot": "after_close",
+          "evidence": {
+            "stage": "ebb",
+            "stage_reason": "温度回落/量能转弱，退潮",
+            "stage_source": "computed",
+            "certainty": "medium",
+            "certainty_reason": "部分维度确认，待更多信号",
+            "position": {
+              "text": "轻仓~三成",
+              "action": "add",
+              "direction": "bullish",
+              "index": 1
+            },
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "value_text": "收盘 4117.41 点，20 日均线 4111.66 点",
+                  "judgement": "震荡",
+                  "effect": "按两成打底",
+                  "status": "neutral"
+                },
+                {
+                  "key": "mainline",
+                  "value_text": "板块数据不足",
+                  "judgement": "数据不可用",
+                  "effect": "仓位封顶轻仓，不能再加",
+                  "status": "missing"
+                },
+                {
+                  "key": "event",
+                  "value_text": "没有事件，距事件天数也算不出",
+                  "judgement": "数据缺失",
+                  "effect": "不影响仓位",
+                  "status": "missing"
+                },
+                {
+                  "key": "breadth",
+                  "value_text": "上涨占比 50%",
+                  "judgement": "中性",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral"
+                },
+                {
+                  "key": "reversal",
+                  "value_text": "距 ma20 +0.1%，成交额 1.07 倍，上涨占比 50%",
+                  "judgement": "未确认",
+                  "effect": "不影响仓位",
+                  "status": "neutral"
+                },
+                {
+                  "key": "market_state",
+                  "value_text": "市场状态：转换中（上限轻仓~三成）",
+                  "judgement": "转换中",
+                  "effect": "未触发上限",
+                  "status": "neutral"
+                }
+              ],
+              "base_index": 1,
+              "adjust": 0,
+              "final_index": 1,
+              "gate_hit": false,
+              "mainline_breakdown": false,
+              "insufficient": false,
+              "gate_blocked": false,
+              "mainline_state": "unavailable",
+              "event_off_index": 1,
+              "event_applied_kind": null,
+              "watch_points": [
+                {
+                  "key": "mainline",
+                  "condition": "板块数据不足",
+                  "current_text": "板块数据不足",
+                  "sufficient_alone": false,
+                  "candidates": null,
+                  "gap": null
+                }
+              ],
+              "probe": {
+                "state": "none",
+                "entered_date": null,
+                "break_days": 0,
+                "last_check_date": "2026-02-25"
+              },
+              "raw_index": 1,
+              "state_cap_index": 1,
+              "market_state": "transition",
+              "capped_by_state": false,
+              "ledger_version": "1.0"
+            },
+            "event_anchors": [],
+            "data_missing": [
+              "主线板块清单缺失"
+            ],
+            "market_state": "transition",
+            "market_state_evidence": {
+              "status": "ok",
+              "state": "transition",
+              "threshold_version": "ms-v1-20261215",
+              "trend_anchor": 0.0,
+              "ma_alignment": -0.0207,
+              "realized_volatility": 0.8539,
+              "volatility_percentile": 0.875,
+              "evidence_date": "2026-02-24",
+              "missing": []
+            },
+            "break_signals": [
+              {
+                "direction": "up",
+                "watch": "向上确认：上证指数收复短期压力位",
+                "threshold": "收盘 ≥ 4170.21 点，且成交额 ≥ 13394 亿",
+                "source": "indicator",
+                "expected_at": null,
+                "evidence_date": "2026-02-24"
+              },
+              {
+                "direction": "down",
+                "watch": "向下确认：上证指数失守短期支撑位",
+                "threshold": "收盘 ≤ 4002.78 点",
+                "source": "indicator",
+                "expected_at": null,
+                "evidence_date": "2026-02-24"
+              }
+            ],
+            "break_signals_gap": null,
+            "raw_position_index": 1,
+            "final_position_index": 1,
+            "state_cap_index": 1,
+            "capped_by_state": false,
+            "cap_note": null
+          },
+          "synthesis": null,
+          "synthesis_available": false,
+          "rhythm_card": {
+            "score": 20,
+            "phase": "ebb",
+            "level": "low",
+            "position_band": {
+              "text": "建议仓位：轻仓~三成"
+            },
+            "position_index": 1,
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "value_text": "收盘 4117.41 点，20 日均线 4111.66 点",
+                  "judgement": "震荡",
+                  "effect": "按两成打底",
+                  "status": "neutral"
+                },
+                {
+                  "key": "mainline",
+                  "value_text": "板块数据不足",
+                  "judgement": "数据不可用",
+                  "effect": "仓位封顶轻仓，不能再加",
+                  "status": "missing"
+                },
+                {
+                  "key": "event",
+                  "value_text": "没有事件，距事件天数也算不出",
+                  "judgement": "数据缺失",
+                  "effect": "不影响仓位",
+                  "status": "missing"
+                },
+                {
+                  "key": "breadth",
+                  "value_text": "上涨占比 50%",
+                  "judgement": "中性",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral"
+                },
+                {
+                  "key": "reversal",
+                  "value_text": "距 ma20 +0.1%，成交额 1.07 倍，上涨占比 50%",
+                  "judgement": "未确认",
+                  "effect": "不影响仓位",
+                  "status": "neutral"
+                },
+                {
+                  "key": "market_state",
+                  "value_text": "市场状态：转换中（上限轻仓~三成）",
+                  "judgement": "转换中",
+                  "effect": "未触发上限",
+                  "status": "neutral"
+                }
+              ],
+              "base_index": 1,
+              "adjust": 0,
+              "final_index": 1,
+              "gate_hit": false,
+              "mainline_breakdown": false,
+              "insufficient": false,
+              "gate_blocked": false,
+              "mainline_state": "unavailable",
+              "event_off_index": 1,
+              "event_applied_kind": null,
+              "watch_points": [
+                {
+                  "key": "mainline",
+                  "condition": "板块数据不足",
+                  "current_text": "板块数据不足",
+                  "sufficient_alone": false,
+                  "candidates": null,
+                  "gap": null
+                }
+              ],
+              "probe": {
+                "state": "none",
+                "entered_date": null,
+                "break_days": 0,
+                "last_check_date": "2026-02-25"
+              },
+              "raw_index": 1,
+              "state_cap_index": 1,
+              "market_state": "transition",
+              "capped_by_state": false,
+              "ledger_version": "1.0"
+            },
+            "market_state": "transition",
+            "market_state_evidence": {
+              "status": "ok",
+              "state": "transition",
+              "threshold_version": "ms-v1-20261215",
+              "trend_anchor": 0.0,
+              "ma_alignment": -0.0207,
+              "realized_volatility": 0.8539,
+              "volatility_percentile": 0.875,
+              "evidence_date": "2026-02-24",
+              "missing": []
+            },
+            "raw_position_index": 1,
+            "raw_position_text": "轻仓~三成",
+            "final_position_index": 1,
+            "final_position_text": "轻仓~三成",
+            "state_cap_index": 1,
+            "capped_by_state": false,
+            "cap_note": null,
+            "break_signals": [
+              {
+                "direction": "up",
+                "watch": "向上确认：上证指数收复短期压力位",
+                "threshold": "收盘 ≥ 4170.21 点，且成交额 ≥ 13394 亿",
+                "source": "indicator",
+                "expected_at": null,
+                "evidence_date": "2026-02-24"
+              },
+              {
+                "direction": "down",
+                "watch": "向下确认：上证指数失守短期支撑位",
+                "threshold": "收盘 ≤ 4002.78 点",
+                "source": "indicator",
+                "expected_at": null,
+                "evidence_date": "2026-02-24"
+              }
+            ],
+            "break_signals_gap": null,
+            "basis_status": "exact",
+            "position_kind": "trend",
+            "reversal_confirm": {
+              "confirmed": false,
+              "close": 4117.4089,
+              "ma20": 4111.66,
+              "ma20_gap_pct": 0.14,
+              "day_pct": 0.87,
+              "amount_ratio": 1.07,
+              "breadth_ratio": 0.5,
+              "reclaimed_days_ago": 1,
+              "conditions": {
+                "price": true,
+                "volume": false,
+                "breadth": false
+              },
+              "missing": [],
+              "threshold_version": "rv1-20261130"
+            },
+            "policy_catalyst": {
+              "active": false,
+              "hit_date": null,
+              "matched_subject": [],
+              "matched_theme": [],
+              "headline": null,
+              "threshold_version": "rv1-20261130"
+            },
+            "intraday_signal": null,
+            "market_thermal": null,
+            "force": null,
+            "position_source": "after_close_base",
+            "causality_text": {
+              "lead": "均线震荡，主线数据不可用，最后仓位定在轻仓~三成",
+              "lines": []
+            },
+            "phase_evidence": {
+              "reason": "主线：数据不可用｜趋势未破位",
+              "slope": null,
+              "technical": {
+                "index_breakdown": false,
+                "mainline_breakdown": null,
+                "insufficient": false
+              },
+              "reversal": {
+                "confirmed": true,
+                "insufficient": false,
+                "reason": "放量阴线后低点/高点摆动结构抬高"
+              },
+              "stage_source": "computed",
+              "intraday_factors": null
+            },
+            "basis_data_date": "20260224",
+            "temperature_series": [],
+            "temperature_note": null,
+            "event_window": [],
+            "event_source_missing": false,
+            "next_event_anchor": null,
+            "event_window_near_end_date": "2026-03-04",
+            "event_high_hint": "",
+            "conflict": false,
+            "branches": [],
+            "data_missing": [
+              "主线板块清单缺失",
+              "这次没有生成情景分支"
+            ],
+            "delta": null,
+            "delta_narrative": null,
+            "mainline_snapshot": {
+              "name": null,
+              "excess": null,
+              "strength": null,
+              "state": "unavailable"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_fixture": {
+    "source": "ReplayRhythmSource strict offline replay on real frozen rows (2026-02-24 transition)",
+    "mode": "strict_point_in_time_replay_fixture",
+    "replay_misses": 0,
+    "replay_writes": 0,
+    "replay_calls": 7
+  }
+}
