@@ -658,6 +658,20 @@ export interface RhythmDelta {
   version?: string
 }
 
+/**
+ * 破局条件（rhythm_card.break_signals；任务 2 接入点一补 expected_at）。
+ * 后端 BreakSignal schema 同构：direction up|down / watch 观察对象 / threshold 可核验阈值 /
+ * source 来源 / expected_at 预计日期（经济日历匹配才填，无则 null → 前端显「待定」）/ evidence_date 证据日。
+ */
+export interface RhythmBreakSignal {
+  direction: 'up' | 'down'
+  watch: string
+  threshold: string
+  source: 'calendar' | 'indicator' | 'event'
+  expected_at?: string | null
+  evidence_date: string
+}
+
 export interface RhythmCard {
   /** @deprecated 2026-11 起废弃上屏：仅为未升级客户端保留，前端零引用（上色改取 position_index） */
   score?: number | null
@@ -703,6 +717,9 @@ export interface RhythmCard {
   /** 本卡主线事实快照（2026-12 接线）：与继承账本的 mainline_state 不一致时，
    *  前端用它刷新主线行文案并注明「仓位仍按收盘定档结论」，不改档位。 */
   mainline_snapshot?: RhythmMainlineSnapshot | null
+  /** 破局条件（任务 2 接入点一）：expected_at 由经济日历匹配填充，缺失 = 待定 */
+  break_signals?: RhythmBreakSignal[]
+  break_signals_gap?: string | null
 }
 export interface RhythmMasterContent {
   /** @deprecated 节奏大师不产双层 schema（spec §5.9 登记废止 08-29 的 2.0 要求）；该槽为历史契约遗留，勿新增消费方 */

@@ -51,6 +51,18 @@
       </view>
     </view>
 
+    <!-- 破局条件（任务 2 FE-4）：每条带 expected_at 日期（无则「待定」）。
+         空数组 / 缺失（旧报告）→ 整块不渲染，不留空壳。 -->
+    <view class="rc-break" v-if="breakSignals.length">
+      <text class="rc-break-label">破局条件</text>
+      <view class="rc-break-item" v-for="(sig, i) in breakSignals" :key="i">
+        <text class="rc-break-dir">{{ sig.direction === 'up' ? '↑' : '↓' }}</text>
+        <text class="rc-break-watch">{{ sig.watch }}</text>
+        <text class="rc-break-threshold">{{ sig.threshold }}</text>
+        <text class="rc-break-date">{{ expectedAtText(sig) }}</text>
+      </view>
+    </view>
+
     <!-- 折叠仓位账本（spec §5.2）：默认收起；missing 项显示「数据不可用」，不得隐藏该行 -->
     <view class="rc-ledger" v-if="ledger">
       <view class="rc-ledger-head" @tap="ledgerExpanded = !ledgerExpanded">
@@ -143,7 +155,7 @@ import { computed, ref } from 'vue'
 import { groupEventWindow } from '../utils/rhythmEventWindow'
 import { mergeMainlineSnapshot } from '../utils/rhythmLedger'
 import { positionColor, positionShort } from '@/shared/utils/rhythmColors'
-import type { RhythmCard as RhythmCardData, RhythmWatchPoint } from '@/shared/api/modules/agent'
+import type { RhythmBreakSignal, RhythmCard as RhythmCardData, RhythmWatchPoint } from '@/shared/api/modules/agent'
 
 const props = withDefaults(
   defineProps<{
@@ -211,6 +223,15 @@ const displayLedgerItems = computed(() =>
   ),
 )
 const ledgerExpanded = ref(false)
+
+// ── 破局条件（任务 2 FE-4）：expected_at 有值 → 显示日期（如「12月18日」）；无 → 「待定」 ──
+const breakSignals = computed<RhythmBreakSignal[]>(() => props.card.break_signals ?? [])
+function expectedAtText(sig: RhythmBreakSignal): string {
+  if (!sig.expected_at) return '待定'
+  const parts = sig.expected_at.split('-')
+  if (parts.length !== 3) return sig.expected_at
+  return `${Number(parts[1])}月${Number(parts[2])}日`
+}
 /** 候选池并列展示（名称 + 超额原样，不做格式化、不推算间距） */
 function candidateText(wp: RhythmWatchPoint): string {
   return (wp.candidates ?? []).map((c) => `${c.name} +${c.excess}pct`).join(' · ')
@@ -267,6 +288,15 @@ function candidateText(wp: RhythmWatchPoint): string {
 .rc-watch-cond { display: block; font-size: 26rpx; color: $ink; line-height: 1.5; }
 .rc-watch-cur { display: block; font-size: 22rpx; color: $ink-mute; line-height: 1.5; margin-top: 4rpx; }
 .rc-watch-cands { display: block; font-size: 22rpx; color: $primary-700; line-height: 1.5; margin-top: 4rpx; }
+
+/* ── 破局条件（任务 2 FE-4）：方向箭头 + 观察对象 + 阈值 + 预计日期 ── */
+.rc-break { background: $bg-card; border: 1rpx solid $line; border-radius: 24rpx; padding: 24rpx 28rpx; margin-bottom: 20rpx; }
+.rc-break-label { display: block; font-size: 22rpx; color: $ink-soft; letter-spacing: 1rpx; margin-bottom: 12rpx; }
+.rc-break-item { display: flex; align-items: baseline; gap: 10rpx; margin-top: 12rpx; flex-wrap: wrap; }
+.rc-break-dir { font-size: 28rpx; font-weight: 700; color: $primary; line-height: 1.4; }
+.rc-break-watch { font-size: 26rpx; color: $ink; line-height: 1.5; }
+.rc-break-threshold { font-size: 22rpx; color: $ink-mute; line-height: 1.5; flex: 1; }
+.rc-break-date { font-size: 24rpx; color: $primary; font-weight: 600; }
 
 /* ── 折叠仓位账本（spec §5.2）：默认收起，只占一行摘要 ── */
 .rc-ledger { background: $bg-card; border: 1rpx solid $line; border-radius: 24rpx; padding: 20rpx 28rpx; margin-bottom: 20rpx; }

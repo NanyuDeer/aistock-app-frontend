@@ -331,3 +331,52 @@ describe('RhythmCard · 反转试探通道标记', () => {
     expect(wrapper.find('.rc-intraday').exists()).toBe(false)
   })
 })
+
+/**
+ * 破局条件带日期（任务 2 FE-4）。
+ * 后端 break_signals 已带 expected_at（经济日历匹配才填），前端：有 → 日期，无 → 「待定」。
+ */
+describe('RhythmCard · 破局条件带日期（FE-4）', () => {
+  const SIGNALS = [
+    {
+      direction: 'down' as const,
+      watch: 'FOMC 会议',
+      threshold: '12月18日 美联储议息（FOMC）',
+      source: 'calendar' as const,
+      expected_at: '2026-12-18',
+      evidence_date: '2026-12-16',
+    },
+    {
+      direction: 'up' as const,
+      watch: '上证收盘',
+      threshold: '收盘站上 3620.00 点',
+      source: 'indicator' as const,
+      expected_at: null,
+      evidence_date: '2026-12-16',
+    },
+  ]
+
+  it('expected_at 有值 → 显示日期；无值 → 显示「待定」', () => {
+    const wrapper = mountCard(makeCard({ break_signals: SIGNALS }))
+    const block = wrapper.find('.rc-break')
+    expect(block.exists()).toBe(true)
+    expect(block.text()).toContain('破局条件')
+    const items = wrapper.findAll('.rc-break-item')
+    expect(items).toHaveLength(2)
+    expect(items[0].text()).toContain('12月18日')
+    expect(items[0].text()).toContain('FOMC 会议')
+    expect(items[1].text()).toContain('待定')
+    expect(items[1].text()).toContain('收盘站上 3620.00 点')
+  })
+
+  it('break_signals 缺失（旧报告）→ 整块不渲染（不留空壳）', () => {
+    const wrapper = mountCard(makeCard({}))
+    expect(wrapper.find('.rc-break').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('破局条件')
+  })
+
+  it('break_signals 为空数组 → 整块不渲染', () => {
+    const wrapper = mountCard(makeCard({ break_signals: [] }))
+    expect(wrapper.find('.rc-break').exists()).toBe(false)
+  })
+})
