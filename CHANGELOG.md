@@ -1,5 +1,19 @@
 # CHANGELOG.md — aistock-app-frontend 变更记录
 
+## [xusiyun] 2026-12-17 — 同步 node:test 基线常量（300 → 301）
+
+**开发者**: 徐思云
+
+### 修复
+
+- `tests/run-node-specs.mjs`：`EXPECTED_BASELINE` 由 `300/300/0` 更新为 `301/301/0`（经济日历 FE-4 在 `RhythmCard.spec.ts` 新增 1 条 node:test 用例），修复 CI `pnpm run test:node` 基线漂移失败。
+
+### 测试
+
+- `pnpm run test:node`：期望基线 301/301/0，实际 301/301/0，exit 0。
+
+---
+
 ## [master] 2026-12-10 — 节奏大师盘中主线账本刷新
 
 **开发者**: Aria
