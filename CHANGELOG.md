@@ -7,10 +7,12 @@
 ### 修复
 
 - `tests/run-node-specs.mjs`：`EXPECTED_BASELINE` 由 `300/300/0` 更新为 `301/301/0`（经济日历 FE-4 在 `RhythmCard.spec.ts` 新增 1 条 node:test 用例），修复 CI `pnpm run test:node` 基线漂移失败。
+- `vite.config.spec.ts`：修复存量过期断言——2026-12-01 `19c8bc8` 起 `/api/agent/briefing` 统一出口改由 Node app-api（briefing.v1）承接，测试仍期望代理到 Python，导致 master 与 PR 的 `test:vite-config` 自该提交起持续失败；同步 `/api/agent/briefing/morning` 断言为 `node` 及其请求归属数组，标题补 Briefing。
 
 ### 测试
 
 - `pnpm run test:node`：期望基线 301/301/0，实际 301/301/0，exit 0。
+- `pnpm run test:vite-config`：2/2 通过；`pnpm run build:h5`：构建成功。
 
 ---
 
