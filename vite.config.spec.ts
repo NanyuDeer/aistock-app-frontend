@@ -38,7 +38,7 @@ test('生产构建将组件样式合并为全局样式，懒加载详情页可�
   assert.equal(config.build?.cssCodeSplit, false)
 })
 
-test('公共 Brief 与 Broadcast 精确代理到 Node，近似路径仍代理到 Python 且保留路径', async (t) => {
+test('公共 Brief/Briefing/Broadcast 精确代理到 Node，近似路径仍代理到 Python 且保留路径', async (t) => {
   const cacheDir = await mkdtemp(path.join(tmpdir(), 'aistock-vite-proxy-'))
   let vite: ViteDevServer | undefined
   let nodeServer: http.Server | undefined
@@ -88,7 +88,8 @@ test('公共 Brief 与 Broadcast 精确代理到 Node，近似路径仍代理到
 
   assert.equal(await request(address.port, '/api/agent/brief/morning/2026-07-25'), 'node')
   assert.equal(await request(address.port, '/api/agent/broadcast/evening/2026-07-25'), 'node')
-  assert.equal(await request(address.port, '/api/agent/briefing/morning'), 'python')
+  // 2026-12-01（19c8bc8）起 /api/agent/briefing 统一出口改由 Node app-api（briefing.v1）承接
+  assert.equal(await request(address.port, '/api/agent/briefing/morning'), 'node')
   assert.equal(await request(address.port, '/api/agent/broadcasting/evening'), 'python')
   // 归因链 / 板块四环的**读接口都在 app-api（Node）**实现 → 必须显式前置规则；
   // 否则被 `/api/agent` 兜底转发到 agent-py（Python）恒 404：
@@ -100,11 +101,11 @@ test('公共 Brief 与 Broadcast 精确代理到 Node，近似路径仍代理到
   assert.deepEqual(nodeRequests, [
     { path: '/api/agent/brief/morning/2026-07-25' },
     { path: '/api/agent/broadcast/evening/2026-07-25' },
+    { path: '/api/agent/briefing/morning' },
     { path: '/api/agent/attribution-chain/2026-09-17' },
     { path: '/api/agent/sector-insight/2026-09-17' },
   ])
   assert.deepEqual(pythonRequests, [
-    { path: '/api/agent/briefing/morning' },
     { path: '/api/agent/broadcasting/evening' },
   ])
 })

@@ -31,11 +31,31 @@ export interface BriefingSection {
   is_headline: boolean
 }
 
+/** 晨报「本周关注」单条宏观事件（economic_calendar 预告，非真实值）。 */
+export interface BriefingUpcomingEvent {
+  event_key: string
+  title: string
+  country: string
+  importance: number
+  /** 事件日期 YYYY-MM-DD（美东口径，见 timezone） */
+  event_date: string
+  /** day = 只知道当天；exact = 知道具体时刻 */
+  time_precision: 'day' | 'exact'
+  /** 仅 exact 精度有值；day 精度恒 null（前端显示「待公布」） */
+  event_time: string | null
+  timezone: string
+  source: string
+  /** 落在 A 股休市日（FE-5：app-api 按交易日历计算） */
+  a_share_closed?: boolean
+}
+
 export interface BriefingDisplayReport {
   summary: string
   highlight: BriefingHighlight | null
   sections: BriefingSection[]
   risks: string[]
+  /** 仅晨报（pre）且 brief_morning 带 upcoming_events 时存在（任务 2）。 */
+  upcoming_events?: BriefingUpcomingEvent[]
 }
 
 export interface BriefingIndexPerf {

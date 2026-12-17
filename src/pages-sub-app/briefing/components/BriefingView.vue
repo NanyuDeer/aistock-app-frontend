@@ -9,7 +9,7 @@
       @detail="$emit('detail')"
     />
 
-    <!-- 早报：今日头条（共享高亮壳）+ 洞见列表 -->
+    <!-- 早报：今日头条（共享高亮壳）+ 本周关注（任务 2）+ 洞见列表 -->
     <template v-if="envelope.slot === 'pre'">
       <BriefingHighlightCard
         v-if="envelope.display_report.highlight"
@@ -17,6 +17,10 @@
         :conclusion="envelope.display_report.highlight.conclusion"
         :tags="envelope.display_report.highlight.tags"
         variant="headline"
+      />
+      <BriefingUpcomingEventsCard
+        v-if="upcomingEvents.length"
+        :events="upcomingEvents"
       />
       <BriefingSectionList :sections="visibleSections" />
     </template>
@@ -140,6 +144,7 @@ import BriefingAudioBar from './BriefingAudioBar.vue'
 import BriefingChip from './BriefingChip.vue'
 import BriefingHighlightCard from './BriefingHighlightCard.vue'
 import BriefingSectionList from './BriefingSectionList.vue'
+import BriefingUpcomingEventsCard from './BriefingUpcomingEventsCard.vue'
 import EveningMarketIndexCard from './EveningMarketIndexCard.vue'
 import EveningSectorsCard from './EveningSectorsCard.vue'
 
@@ -166,6 +171,13 @@ const metaText = computed(() => props.audioMetaText
   || `版本 ${props.envelope.schema_version} · ${props.envelope.date}`)
 
 const eveningExtras = computed(() => props.envelope.evening_extras)
+
+/** 早报「本周关注」：app-api 只在 pre 且有数据时下发该字段（任务 2）。 */
+const upcomingEvents = computed(() => (
+  props.envelope.slot === 'pre'
+    ? props.envelope.display_report.upcoming_events ?? []
+    : []
+))
 
 const eveningIndexes = computed(() => (eveningExtras.value?.indexes ?? []).map((item) => ({
   name: item.name,

@@ -124,3 +124,10 @@ test('T3 移除情绪温度区块与档位残留：temperature_series / level / 
   assert.doesNotMatch(source, /levelShort|levelLabel|LEVEL_LABEL/)
   assert.doesNotMatch(source, /rc-scale|rc-labels|BAND_LABELS/)
 })
+
+test('FE-4 破局条件带日期：break_signals 渲染 + expected_at 日期/待定 兜底', () => {
+  assert.match(source, /rc-break/)
+  assert.match(source, /breakSignals/)
+  assert.match(source, /expectedAtText/)
+  assert.match(source, /待定/)
+})
