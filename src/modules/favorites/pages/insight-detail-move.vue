@@ -93,8 +93,10 @@
             <text v-if="confidenceLevel === 'high'" class="badge is-gold">可信度高</text>
           </view>
         </view>
-        <text class="one-line-text">{{ oneLineCause }}</text>
+        <text class="one-line-text" :class="{ 'review-highlight': highlighted === mainId && !!mainId }">{{ oneLineCause }}</text>
       </view>
+      <RefutationPanel v-if="analysis && analysis.refutations !== undefined"
+        :runs="analysis.refutations" @locate="highlighted = $event" />
 
       <!-- ===== 完整报告（流式输出到按钮下方；仅 completed 且有有效归因时可用） ===== -->
       <view v-if="reportAvailable" class="report-actions">
@@ -139,10 +141,14 @@ import { stockTraceApi, type StockTraceEvent, type StockTraceAnalysisResponse } 
 import SubPageCard2 from '@/shared/components/SubPageCard2.vue'
 import insightWordmark from '@/shared/components/insight-wordmark.png'
 import InsightReportBody from '@/modules/favorites/components/InsightReportBody.vue'
+import RefutationPanel from '@/modules/favorites/components/RefutationPanel.vue'
 import { useInsightReportSSE } from '@/modules/favorites/utils/useInsightReportSSE'
 
 const detail = ref<StockTraceEvent | null>(null)
 const analysis = ref<StockTraceAnalysisResponse | null>(null)
+const highlighted = ref('')
+const mainId = computed(() => artifact.value?.artifactJson.chains
+  ?.find(c => c.chainId === artifact.value?.artifactJson.primary_chain_id)?.candidateId)
 const loading = ref(true)
 /** 加载失败原因（区分 401 未登录 / 404 非自选或不存在），用于替代误导性的"事件不存在"提示 */
 const loadError = ref('')
@@ -494,6 +500,7 @@ onLoad(async (query) => {
 .main-cause-simple {
   display: flex; flex-direction: column; gap: $s-2;
 }
+.review-highlight { background: #fff2ce; }
 .one-line-text {
   font-size: $font-size-base; color: $ink; line-height: 1.6;
 }
