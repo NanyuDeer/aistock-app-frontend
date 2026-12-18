@@ -170,11 +170,14 @@ export function depthDowngradeNote(item: FiveQuestionView): string {
   return ''
 }
 
-/** Q2 链条节点：优先 transmission_depth.chain，缺失时回退 claims 文案 */
+/**
+ * Q2 链条节点：只取确定性 transmission_depth.chain。
+ * 无 chain 时返回空数组（不把 claims 编造成箭头链；claims 仍按普通结论列表展示）。
+ */
 export function transmissionChain(item: FiveQuestionView): string[] {
-  const chain = (item.transmission_depth?.chain ?? []).map((s) => String(s ?? '').trim()).filter(Boolean)
-  if (chain.length) return chain
-  return (item.claims ?? []).map((c) => String(c.statement ?? '').trim()).filter(Boolean)
+  return (item.transmission_depth?.chain ?? [])
+    .map((s) => String(s ?? '').trim())
+    .filter(Boolean)
 }
 
 /* ===================== Q4 精确百分比拦截（FB-6） ===================== */
@@ -595,6 +598,8 @@ export function claimRefutationTone(
 const EXCLUDED_REASON_LABELS: Record<string, string> = {
   published_at_precision_unverified: '发布时间未核实',
   unverified: '未验证',
+  // 独立反证 engine.py 实际写入的键（不能裸露成「排除 2 条time」）
+  time: '时间不符',
   time_mismatch: '时间不符',
   outside_window: '时间不符',
   not_eligible: '不符合条件',
@@ -640,12 +645,24 @@ export function coverageWindowText(coverage: RefutationCoverage | null | undefin
   return parts.join(' · ')
 }
 
+const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/
+
+/** 验证日展示：纯日期原样保留，ISO 时间转上海时间（不裸露 T..+08:00） */
+function formatVerifyAt(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  if (DATE_ONLY_RE.test(trimmed)) return trimmed
+  const formatted = formatShanghaiDateTime(trimmed)
+  return formatted || trimmed
+}
+
 export function invalidIfText(invalidIf: RefutationInvalidIf | null | undefined): string {
   if (!invalidIf) return ''
   const parts: string[] = []
   if (invalidIf.condition) parts.push(`条件：${invalidIf.condition}`)
   if (invalidIf.window) parts.push(`观察窗口：${invalidIf.window}`)
-  if (invalidIf.verify_at) parts.push(`验证日：${invalidIf.verify_at}`)
+  const verifyAt = formatVerifyAt(invalidIf.verify_at ?? '')
+  if (verifyAt) parts.push(`验证日：${verifyAt}`)
   return parts.join('；')
 }
 

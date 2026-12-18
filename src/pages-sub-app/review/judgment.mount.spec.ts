@@ -54,6 +54,14 @@ describe('judgment.vue 研判详情页', () => {
     expect(wrapper.text()).toContain('该日研判暂无五问数据')
   })
 
+  it('date 参数格式不合法时不发起请求，显示错误提示', async () => {
+    onLoadState.query = { date: '2026/12/17' }
+    const wrapper = mount(judgment)
+    await flushPromises()
+    expect(reviewReportApiMock.getByDate).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('日期参数无效')
+  })
+
   it('接口返回 null 时显示空态', async () => {
     reviewReportApiMock.getByDate.mockResolvedValue(null)
     const wrapper = mount(judgment)
@@ -93,6 +101,36 @@ describe('judgment.vue 研判详情页', () => {
     const fqp = wrapper.find('.fqp')
     const jrb = wrapper.find('.jrb')
     expect(fqp.element.compareDocumentPosition(jrb.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // 请求日期与报告日期一致时不显示错配提示
+    expect(wrapper.find('.jd-mismatch').exists()).toBe(false)
+  })
+
+  it('payload.date 与请求日期不一致时显示提示条（后端降级返回最近一份）', async () => {
+    onLoadState.query = { date: '2026-12-17' }
+    reviewReportApiMock.getByDate.mockResolvedValue({
+      report_type: 'review',
+      report_date: '2026-12-16',
+      content: { five_questions: makeFiveQuestionsPayload({ date: '2026-12-16' }) },
+    })
+    const wrapper = mount(judgment)
+    await flushPromises()
+    expect(wrapper.find('.jd-mismatch').exists()).toBe(true)
+    expect(wrapper.find('.jd-mismatch').text()).toBe('当日暂无研判，当前展示最近一份：2026-12-16')
+    // 仍正常渲染五问（不白屏）
+    expect(wrapper.findAll('.fqp-card')).toHaveLength(5)
+  })
+
+  it('payload.date 缺失但报告行 report_date 与请求日期不一致时同样提示', async () => {
+    onLoadState.query = { date: '2026-12-17' }
+    reviewReportApiMock.getByDate.mockResolvedValue({
+      report_type: 'review',
+      report_date: '2026-12-16',
+      content: { five_questions: makeFiveQuestionsPayload({ date: '' }) },
+    })
+    const wrapper = mount(judgment)
+    await flushPromises()
+    expect(wrapper.find('.jd-mismatch').exists()).toBe(true)
+    expect(wrapper.find('.jd-mismatch').text()).toBe('当日暂无研判，当前展示最近一份：2026-12-16')
   })
 
   it('请求失败显示错误态，点击重新加载可恢复', async () => {

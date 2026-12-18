@@ -49,7 +49,11 @@
               <text v-if="idx < chainOf(q).length - 1" class="fqp-chain__arrow">→</text>
             </template>
           </view>
-          <text v-if="chainOf(q).length < 3" class="fqp-chain__short">传导链不足 3 环</text>
+          <!-- 无 chain 时不编造箭头链（claims 仅按普通结论列出）；仅真实 chain 长度 1-2 才提示不足 3 环 -->
+          <text v-else class="fqp-chain__empty">未提供传导链</text>
+          <text v-if="chainOf(q).length > 0 && chainOf(q).length < 3" class="fqp-chain__short">
+            传导链不足 3 环
+          </text>
         </template>
 
         <!-- FB-5 / FB-6：Q4 固定三小块（缺字段显示待补充；精确百分比先拦截再渲染） -->
@@ -67,7 +71,9 @@
             :key="claim.claim_id || `${q.key}-claim-${cidx}`"
             class="fqp-claim"
           >
-            <text class="fqp-claim__text">{{ claim.statement }}</text>
+            <text class="fqp-claim__text" :class="{ 'is-blocked': claimBlocked(q, claim) }">
+              {{ claimText(q, claim) }}
+            </text>
             <view
               v-if="claim.status"
               class="fqp-tag fqp-tag--sm"
@@ -131,6 +137,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type {
+  FiveQuestionClaimView,
   FiveQuestionConflict,
   FiveQuestionView,
   FiveQuestionsPayload,
@@ -191,6 +198,19 @@ const PRICING_CELL_DEFS: ReadonlyArray<{
 ]
 
 /** Q4 固定三小块：缺字段显示「待补充」，命中精确百分比先拦截（FB-5 / FB-6） */
+/** Q4 的 claims 同样要过 FB-6 拦截（否则「已反映 70%」会从结论列表漏出） */
+function claimText(q: FiveQuestionView, claim: FiveQuestionClaimView): string {
+  const raw = (claim.statement ?? '').trim()
+  if (!raw) return '待补充'
+  if (q.key === 'pricing') return sanitizePricingText(raw).text
+  return raw
+}
+
+function claimBlocked(q: FiveQuestionView, claim: FiveQuestionClaimView): boolean {
+  if (q.key !== 'pricing') return false
+  return sanitizePricingText(claim.statement).blocked
+}
+
 function pricingCells(q: FiveQuestionView): PricingCell[] {
   const pricing = q.pricing
   return PRICING_CELL_DEFS.map(({ key, label }) => {
@@ -453,6 +473,14 @@ function showEmptyNote(q: FiveQuestionView): boolean {
   margin-bottom: 8rpx;
 }
 
+.fqp-chain__empty {
+  display: block;
+  font-size: $font-size-sm;
+  color: $ink-mute;
+  line-height: $lh-base;
+  margin-bottom: 8rpx;
+}
+
 /* ===== 结论与缺口 ===== */
 .fqp-claims {
   display: flex;
@@ -473,6 +501,11 @@ function showEmptyNote(q: FiveQuestionView): boolean {
   font-size: $font-size-base;
   color: $ink;
   line-height: $lh-base;
+}
+
+.fqp-claim__text.is-blocked {
+  color: $warning;
+  font-weight: 600;
 }
 
 .fqp-missing {

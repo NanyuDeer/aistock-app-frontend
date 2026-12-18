@@ -11,13 +11,18 @@
       </view>
 
       <view v-else-if="!payload" class="jd-state">
-        <EmptyState title="暂无研判数据" description="该日研判暂无五问数据" />
+        <EmptyState title="暂无研判数据" :description="emptyDescription" />
       </view>
 
       <template v-else>
         <view class="jd-head">
           <text class="jd-head__date">{{ displayDate }}</text>
           <text v-if="payload.judgment_id" class="jd-head__id">{{ payload.judgment_id }}</text>
+        </view>
+
+        <!-- 后端无当日报告时会降级返回最近一份：必须让用户知道看的不是所选日 -->
+        <view v-if="mismatchText" class="jd-mismatch">
+          <text class="jd-mismatch__text">{{ mismatchText }}</text>
         </view>
 
         <view v-if="crossLine" class="jd-cross">
@@ -73,12 +78,27 @@ import {
   sourceTitle,
 } from './judgmentDisplay'
 
+/** 交易日期格式校验：避免奇怪参数打后端或拼出异常请求 */
+const REVIEW_DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+
 const date = ref('')
+const dateInvalid = ref(false)
 const loading = ref(true)
 const error = ref('')
 const payload = ref<FiveQuestionsPayload | null>(null)
+/** 报告行自身日期（five_questions.date 缺失时的兜底，用于日期错配提示） */
+const rowDate = ref('')
 
-const displayDate = computed(() => payload.value?.date || date.value || '研判')
+const reportDate = computed(() => (payload.value?.date || rowDate.value || '').trim())
+const displayDate = computed(() => reportDate.value || date.value || '研判')
+const mismatchText = computed(() => {
+  if (!date.value || !reportDate.value) return ''
+  if (reportDate.value === date.value) return ''
+  return `当日暂无研判，当前展示最近一份：${reportDate.value}`
+})
+const emptyDescription = computed(() =>
+  dateInvalid.value ? '日期参数无效，无法读取研判' : '该日研判暂无五问数据',
+)
 const crossLine = computed(() => crossPeriodText(payload.value?.cross_period))
 const lineage = computed(() => parentJudgmentText(payload.value))
 const sources = computed(() => payload.value?.sources ?? [])
@@ -88,6 +108,7 @@ async function load(): Promise<void> {
   if (!date.value) {
     payload.value = null
     error.value = ''
+    rowDate.value = ''
     loading.value = false
     return
   }
@@ -95,12 +116,14 @@ async function load(): Promise<void> {
   error.value = ''
   try {
     const row = await reviewReportApi.getByDate(date.value)
+    rowDate.value = typeof row?.report_date === 'string' ? row.report_date : ''
     // 旧报告行只有旧字段：normalizeFiveQuestions 对缺失/非法 five_questions 返回 null → 空态
     payload.value = normalizeFiveQuestions(row?.content?.five_questions)
   } catch (e: unknown) {
     const err = e as { errMsg?: string; message?: string } | null
     error.value = err?.errMsg || err?.message || '请稍后重试'
     payload.value = null
+    rowDate.value = ''
   } finally {
     loading.value = false
   }
@@ -114,7 +137,18 @@ onLoad((options) => {
   } catch {
     value = raw
   }
-  date.value = value
+  const trimmed = value.trim()
+  if (!trimmed) {
+    date.value = ''
+    dateInvalid.value = false
+  } else if (!REVIEW_DATE_RE.test(trimmed)) {
+    // 非法日期不请求后端，直接给明确错误提示
+    date.value = ''
+    dateInvalid.value = true
+  } else {
+    date.value = trimmed
+    dateInvalid.value = false
+  }
   void load()
 })
 </script>
@@ -155,6 +189,23 @@ onLoad((options) => {
   line-height: $lh-base;
   word-break: break-all;
   text-align: right;
+}
+
+/* 日期错配提示条：醒目但克制（告警浅底 + 左边框，不用大红块） */
+.jd-mismatch {
+  background: $warning-bg;
+  border: 1rpx solid $warning-soft;
+  border-left: 6rpx solid $warning;
+  border-radius: $r-xs;
+  padding: 14rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.jd-mismatch__text {
+  display: block;
+  font-size: $font-size-base;
+  color: $ink;
+  line-height: $lh-base;
 }
 
 .jd-cross {

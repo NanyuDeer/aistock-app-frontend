@@ -96,12 +96,33 @@ describe('FiveQuestionsPanel · FB-3 传导链可视化', () => {
     expect(card.text()).toContain('传导链不足 3 环')
   })
 
-  it('chain 缺失时回退 claims 文案并提示不足 3 环', () => {
+  it('chain 缺失时不把 claims 画成箭头链，也不误报「不足 3 环」', () => {
     const payload = withTransmissionDepth('fact', false, [])
     const wrapper = mount(FiveQuestionsPanel, { props: { payload } })
     const card = wrapper.findAll('.fqp-card')[1]
-    expect(card.findAll('.fqp-chain__node').length).toBeGreaterThanOrEqual(1)
-    expect(card.text()).toContain('传导链不足 3 环')
+    // 只有确定性 chain 才能画成节点+箭头；claims 仅作为普通结论展示
+    expect(card.findAll('.fqp-chain__node')).toHaveLength(0)
+    expect(card.findAll('.fqp-chain__arrow')).toHaveLength(0)
+    expect(card.text()).not.toContain('传导链不足 3 环')
+    expect(card.text()).not.toContain('→')
+    expect(card.find('.fqp-chain__empty').exists()).toBe(true)
+    expect(card.find('.fqp-chain__empty').text()).toBe('未提供传导链')
+    // claims 仍以结论列表出现
+    expect(card.findAll('.fqp-claim')).toHaveLength(1)
+    expect(card.text()).toContain('资金回流成长股，成长股估值修复')
+  })
+
+  it('完全没有 transmission_depth 时也不编造链条，claims 原样列出', () => {
+    const payload = makeFiveQuestionsPayload()
+    const q = payload.questions_view!.find((item) => item.key === 'transmission')!
+    delete q.transmission_depth
+    const wrapper = mount(FiveQuestionsPanel, { props: { payload } })
+    const card = wrapper.findAll('.fqp-card')[1]
+    expect(card.findAll('.fqp-chain__node')).toHaveLength(0)
+    expect(card.findAll('.fqp-chain__arrow')).toHaveLength(0)
+    expect(card.text()).not.toContain('传导链不足 3 环')
+    expect(card.find('.fqp-chain__empty').exists()).toBe(true)
+    expect(card.text()).toContain('资金回流成长股，成长股估值修复')
   })
 })
 
@@ -186,6 +207,29 @@ describe('FiveQuestionsPanel · FB-6 拦截精确百分比', () => {
     expect(card.text()).toContain('涉及精确占比的表述已被拦截')
     expect(card.text()).not.toContain('已反映 70%')
     expect(card.find('.fqp-pricing__value').classes()).toContain('is-blocked')
+  })
+
+  it('Q4 的 claims statement 命中精确占比同样拦截，不原样输出', () => {
+    const payload = makeFiveQuestionsPayload()
+    const q = payload.questions_view!.find((item) => item.key === 'pricing')!
+    q.claims = [
+      { claim_id: 'claim_pricing_pct', statement: '降息预期已反映 70%，后续空间有限', status: 'hypothesis' },
+    ]
+    const wrapper = mount(FiveQuestionsPanel, { props: { payload } })
+    const card = wrapper.findAll('.fqp-card')[3]
+    expect(card.text()).toContain('涉及精确占比的表述已被拦截')
+    expect(card.text()).not.toContain('已反映 70%')
+    expect(card.find('.fqp-claim__text').text()).toBe('涉及精确占比的表述已被拦截')
+    expect(card.find('.fqp-claim__text').classes()).toContain('is-blocked')
+  })
+
+  it('非 Q4 的 claims 含百分比不被误拦', () => {
+    const payload = makeFiveQuestionsPayload()
+    const world = payload.questions_view!.find((item) => item.key === 'world_change')!
+    world.claims = [{ claim_id: 'c_pct', statement: '指数已反映 2% 波动属正常', status: 'confirmed' }]
+    const wrapper = mount(FiveQuestionsPanel, { props: { payload } })
+    const card = wrapper.findAll('.fqp-card')[0]
+    expect(card.find('.fqp-claim__text').text()).toBe('指数已反映 2% 波动属正常')
   })
 })
 

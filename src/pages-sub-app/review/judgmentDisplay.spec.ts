@@ -19,6 +19,7 @@ import {
   depthTone,
   expectationHonestyText,
   humanizeMissing,
+  invalidIfText,
   missingLines,
   normalizeFiveQuestions,
   parentJudgmentText,
@@ -27,6 +28,7 @@ import {
   sanitizePricingText,
   sourcesForItem,
   statusLabel,
+  transmissionChain,
 } from './judgmentDisplay'
 import { makeFiveQuestionsPayload } from './__fixtures__/five-questions.sample'
 
@@ -248,6 +250,29 @@ describe('FB-4 传导深度三档与降级提示', () => {
     expect(depthHint(undefined)).toBe('')
   })
 
+  it('传导链只取 transmission_depth.chain，不把 claims 编造成链', () => {
+    const withChain: FiveQuestionView = {
+      key: 'transmission',
+      status: 'confirmed',
+      claims: [{ claim_id: 'c1', statement: 'claims 里的结论不应变成链节点', status: 'confirmed' }],
+      missing: [],
+      sources: [],
+      transmission_depth: { depth: 'mechanism', self_assessed: false, chain: ['a', 'b', 'c'] },
+    }
+    expect(transmissionChain(withChain)).toEqual(['a', 'b', 'c'])
+
+    const noChain: FiveQuestionView = {
+      key: 'transmission',
+      status: 'confirmed',
+      claims: [{ claim_id: 'c1', statement: '资金回流成长股', status: 'confirmed' }],
+      missing: [],
+      sources: [],
+      transmission_depth: { depth: 'fact', self_assessed: false, chain: [] },
+    }
+    expect(transmissionChain(noChain)).toEqual([])
+    expect(transmissionChain({ key: 'transmission', status: 'insufficient', claims: [], missing: ['数据缺失'] })).toEqual([])
+  })
+
   it('自评与校验不一致时给出降级说明', () => {
     const downgraded: FiveQuestionView = {
       key: 'transmission',
@@ -406,10 +431,29 @@ describe('反对意见文案与覆盖范围', () => {
     expect(coverageText({ total: 12, admitted: 10, excluded: { published_at_precision_unverified: 2 } })).toContain(
       '排除 2 条发布时间未核实',
     )
+    // engine.py 实际使用的 excluded 键：unverified / time（不能拼接成英文机器键）
+    expect(coverageText({ total: 5, admitted: 3, excluded: { unverified: 1, time: 1 } })).toBe(
+      '仅基于 3 条自有证据（共 5 条，排除 2 条未验证/时间不符），未含搜索结果',
+    )
     expect(coverageText(null)).toBe('未提供覆盖范围')
 
     const windowText = coverageWindowText(coverage)
     expect(windowText).toContain('2026-12-17 09:00')
     expect(windowText).toContain('2026-12-17 15:30')
+  })
+
+  it('失效条件时间格式化：ISO 时间转上海时间，纯日期原样保留', () => {
+    const isoText = invalidIfText({
+      condition: '北向净流入连续 3 日为正',
+      window: '3 个交易日',
+      verify_at: '2026-12-22T01:00:00+08:00',
+    })
+    expect(isoText).toContain('条件：北向净流入连续 3 日为正')
+    expect(isoText).toContain('观察窗口：3 个交易日')
+    expect(isoText).toContain('验证日：2026-12-22 01:00')
+    expect(isoText).not.toContain('T01:00:00')
+
+    const dateOnly = invalidIfText({ condition: 'x', verify_at: '2026-12-22' })
+    expect(dateOnly).toContain('验证日：2026-12-22')
   })
 })
