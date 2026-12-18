@@ -7,7 +7,13 @@
       <MacroExpectations :date="requestedDate" :refresh="macroRefresh" />
       <view class="fallback" v-if="pendingHint">{{ pendingHint }}</view>
       <view class="insight-wrap" v-if="insightCard">
+        <!-- 任务 5：带四态的新报告走「状态 → 焦点 → 仓位 → 压档 → 破局」摘要；旧报告保持原布局 -->
+        <RhythmInsightSummary
+          v-if="insightCard.marketState || insightCard.marketStateStatus"
+          :insight="insightCard"
+        />
         <InsightCard
+          v-else
           type="market"
           tag-text="节奏洞见"
           :title="insightCard.title"
@@ -42,6 +48,7 @@ import SubPageCard2 from '@/shared/components/SubPageCard2.vue'
 import { shanghaiDateString } from '@/shared/utils/tradingTime'
 import MacroExpectations from '../components/MacroExpectations.vue'
 import RhythmCard from '../components/RhythmCard.vue'
+import RhythmInsightSummary from '../components/RhythmInsightSummary.vue'
 import RhythmCalendarPanel from '../components/RhythmCalendarPanel.vue'
 import { RHYTHM_DELTA_UI, toRhythmInsight } from '../utils/rhythmInsight'
 import type { RhythmInsightCard } from '../utils/rhythmInsight'

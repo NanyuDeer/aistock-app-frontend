@@ -417,6 +417,8 @@ function actionClass(a: NonNullable<StructuredCondition['positionAction']>): str
  * 仅此一种情形改变行为：其他消费者不带该字段（undefined）→ 与改动前逐字一致。
  */
 function actionText(a: NonNullable<StructuredCondition['positionAction']>): string {
+  // 实际升档为零：结构化动作与文案均为「维持」（后端 direction=hold / change=维持）
+  if (a.change === '维持') return '维持'
   if (a.blocked_by_gate === true) return a.change
   const verb = a.direction === 'add' ? '加仓' : a.direction === 'reduce' ? '减仓' : '观望'
   return `${verb} ${a.change}`

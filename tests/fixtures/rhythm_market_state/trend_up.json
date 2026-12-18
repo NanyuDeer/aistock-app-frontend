@@ -1,0 +1,1230 @@
+{
+  "code": 0,
+  "data": {
+    "date": "2026-12-11",
+    "versions": [
+      {
+        "refresh_slot": "tail",
+        "created_at": "2026-12-10T22:30:21.884Z",
+        "content": {
+          "evidence": {
+            "stage": "launch",
+            "position": {
+              "text": "五成~六成",
+              "index": 2,
+              "action": "hold",
+              "direction": "bullish"
+            },
+            "certainty": "medium",
+            "data_missing": [
+              "盘中未见恶化",
+              "没有上一条节奏卡可比，这次不显示变化"
+            ],
+            "stage_reason": "沿用午间判断（2026-12-10）：沿用盘前判断（2026-12-10）：沿用收盘判断（2026-12-10）：情绪回升+量能配合，启动",
+            "stage_source": "inherited_basis",
+            "event_anchors": [],
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3652.71 点，20 日均线 3598.70 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "可以加仓",
+                  "status": "supporting",
+                  "judgement": "成立·强",
+                  "value_text": "半导体设备（成立·强）"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 84%"
+                },
+                {
+                  "key": "reversal",
+                  "effect": "不影响仓位",
+                  "status": "neutral",
+                  "judgement": "未确认",
+                  "value_text": "距 ma20 +1.5%，成交额 1.05 倍，上涨占比 84%"
+                }
+              ],
+              "probe": {
+                "state": "active",
+                "break_days": 0,
+                "entered_date": "2026-11-27",
+                "last_check_date": "2026-12-11"
+              },
+              "adjust": 0,
+              "gate_hit": false,
+              "base_index": 2,
+              "final_index": 2,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [],
+              "ledger_version": "1.0",
+              "mainline_state": "established",
+              "event_off_index": 3,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "certainty_reason": "部分维度确认，待更多信号"
+          },
+          "synthesis": null,
+          "basis_date": "2026-12-10",
+          "rhythm_card": {
+            "delta": null,
+            "force": {
+              "note": null,
+              "score": null,
+              "attribution": null,
+              "thermal_validated": null,
+              "threshold_version": "c1-20261201",
+              "wired_to_position": false
+            },
+            "level": "normal",
+            "phase": "launch",
+            "score": 40,
+            "branches": [],
+            "conflict": false,
+            "basis_status": "exact",
+            "data_missing": [
+              "盘中未见恶化",
+              "没有上一条节奏卡可比，这次不显示变化",
+              "这次没有生成情景分支"
+            ],
+            "event_window": [
+              {
+                "date": "2026-12-18",
+                "type": "delivery",
+                "title": "2026-12 股指期货交割日",
+                "importance": "medium"
+              }
+            ],
+            "position_band": {
+              "text": "建议仓位：五成~六成"
+            },
+            "position_kind": "reversal_probe",
+            "causality_text": {
+              "lead": "均线震荡，主线成立·强，最后仓位定在五成~六成",
+              "lines": []
+            },
+            "market_thermal": {
+              "band": "适中",
+              "note": "上涨占比 48.7%、跌停 6 家、量价配合 50",
+              "score": 51.9,
+              "threshold_version": "c1-20261201",
+              "wired_to_position": false
+            },
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：半导体·半导体设备（主线成立·强，超额 +8.18pct，数据日 2026-12-10）｜趋势未破位",
+              "reversal": {
+                "reason": "放量阴线后摆动结构未抬高",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": false,
+                "mainline_breakdown": false
+              },
+              "stage_source": "inherited_basis",
+              "intraday_factors": {
+                "intr_pct": -0.82,
+                "intr_ma20": 3598.13058,
+                "intr_close": 3622.89,
+                "intr_ratio": 0.48717457886676874,
+                "captured_at": "2026-12-11T14:25:34.981347+08:00",
+                "mainline_pct": null,
+                "triggered_rules": [],
+                "threshold_version": "v1-20261104"
+              }
+            },
+            "position_index": 2,
+            "basis_data_date": "20261210",
+            "delta_narrative": null,
+            "event_high_hint": "",
+            "intraday_signal": {
+              "kind": "none",
+              "text": null,
+              "metrics": {
+                "intr_pct": -0.82,
+                "intr_ratio": 0.48717457886676874,
+                "amount_ratio": 2.13,
+                "intr_ma20_gap_pct": 0.69
+              },
+              "missing": [],
+              "conditions": {
+                "pct": false,
+                "price": true,
+                "volume": true,
+                "breadth": false
+              },
+              "threshold_version": "rv1-20261130"
+            },
+            "policy_catalyst": null,
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3652.71 点，20 日均线 3598.70 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "可以加仓",
+                  "status": "supporting",
+                  "judgement": "成立·强",
+                  "value_text": "半导体设备（成立·强）"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 84%"
+                },
+                {
+                  "key": "reversal",
+                  "effect": "不影响仓位",
+                  "status": "neutral",
+                  "judgement": "未确认",
+                  "value_text": "距 ma20 +1.5%，成交额 1.05 倍，上涨占比 84%"
+                }
+              ],
+              "probe": {
+                "state": "active",
+                "break_days": 0,
+                "entered_date": "2026-11-27",
+                "last_check_date": "2026-12-11"
+              },
+              "adjust": 0,
+              "gate_hit": false,
+              "base_index": 2,
+              "final_index": 2,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [],
+              "ledger_version": "1.0",
+              "mainline_state": "established",
+              "event_off_index": 3,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "position_source": null,
+            "reversal_confirm": null,
+            "temperature_note": "情绪温度 71.2（近 7 日 -11.8）",
+            "mainline_snapshot": {
+              "name": "半导体设备",
+              "state": "established",
+              "excess": 8.18,
+              "strength": "strong"
+            },
+            "next_event_anchor": null,
+            "temperature_series": [
+              {
+                "date": "2026-12-02",
+                "score": 83
+              },
+              {
+                "date": "2026-12-03",
+                "score": 70.2
+              },
+              {
+                "date": "2026-12-04",
+                "score": 39.8
+              },
+              {
+                "date": "2026-12-07",
+                "score": 50.2
+              },
+              {
+                "date": "2026-12-08",
+                "score": 79.2
+              },
+              {
+                "date": "2026-12-09",
+                "score": 60.2
+              },
+              {
+                "date": "2026-12-10",
+                "score": 71.2
+              }
+            ],
+            "event_source_missing": false,
+            "event_window_near_end_date": "2026-12-18"
+          },
+          "target_date": "2026-12-11",
+          "refresh_slot": "tail",
+          "schema_version": "1.0",
+          "synthesis_available": false
+        }
+      },
+      {
+        "refresh_slot": "midday",
+        "created_at": "2026-12-10T20:31:41.305Z",
+        "content": {
+          "evidence": {
+            "stage": "launch",
+            "position": {
+              "text": "五成~六成",
+              "index": 2,
+              "action": "hold",
+              "direction": "bullish"
+            },
+            "certainty": "medium",
+            "data_missing": [
+              "盘中走弱（1 个信号），仓位下调"
+            ],
+            "stage_reason": "沿用盘前判断（2026-12-10）：沿用收盘判断（2026-12-10）：情绪回升+量能配合，启动",
+            "stage_source": "inherited_basis",
+            "event_anchors": [],
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3652.71 点，20 日均线 3598.70 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "可以加仓",
+                  "status": "supporting",
+                  "judgement": "成立·强",
+                  "value_text": "半导体设备（成立·强）"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 84%"
+                },
+                {
+                  "key": "reversal",
+                  "effect": "不影响仓位",
+                  "status": "neutral",
+                  "judgement": "未确认",
+                  "value_text": "距 ma20 +1.5%，成交额 1.05 倍，上涨占比 84%"
+                }
+              ],
+              "probe": {
+                "state": "active",
+                "break_days": 0,
+                "entered_date": "2026-11-27",
+                "last_check_date": "2026-12-11"
+              },
+              "adjust": 0,
+              "gate_hit": false,
+              "base_index": 2,
+              "final_index": 2,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [],
+              "ledger_version": "1.0",
+              "mainline_state": "established",
+              "event_off_index": 3,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "certainty_reason": "部分维度确认，待更多信号"
+          },
+          "synthesis": null,
+          "basis_date": "2026-12-10",
+          "rhythm_card": {
+            "delta": {
+              "gaps": [],
+              "prev": {
+                "slot": "morning",
+                "lag_days": 0,
+                "created_at": null,
+                "target_date": "2026-12-11",
+                "slot_fallback": false
+              },
+              "stage": {
+                "to": "launch",
+                "from": "launch"
+              },
+              "review": null,
+              "version": "1.0",
+              "blocking": {
+                "added": [],
+                "resolved": [],
+                "persisting": []
+              },
+              "mainline": {
+                "to_name": "半导体设备",
+                "from_name": "半导体设备",
+                "to_excess": 8.18,
+                "from_excess": 8.18,
+                "strength_changed": false
+              },
+              "position": {
+                "changed": true,
+                "to_index": 2,
+                "from_index": 3
+              },
+              "default_key": "position"
+            },
+            "force": {
+              "note": null,
+              "score": null,
+              "attribution": null,
+              "thermal_validated": null,
+              "threshold_version": "c1-20261201",
+              "wired_to_position": false
+            },
+            "level": "normal",
+            "phase": "launch",
+            "score": 40,
+            "branches": [],
+            "conflict": false,
+            "basis_status": "exact",
+            "data_missing": [
+              "盘中走弱（1 个信号），仓位下调",
+              "这次没有生成情景分支"
+            ],
+            "event_window": [
+              {
+                "date": "2026-12-18",
+                "type": "delivery",
+                "title": "2026-12 股指期货交割日",
+                "importance": "medium"
+              }
+            ],
+            "position_band": {
+              "text": "建议仓位：五成~六成"
+            },
+            "position_kind": "reversal_probe",
+            "causality_text": {
+              "lead": "均线震荡，主线成立·强，最后仓位定在五成~六成",
+              "lines": []
+            },
+            "market_thermal": {
+              "band": "适中",
+              "note": "上涨占比 27.8%、跌停 8 家、量价配合 50",
+              "score": 41.4,
+              "threshold_version": "c1-20261201",
+              "wired_to_position": false
+            },
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：半导体·半导体设备（主线成立·强，超额 +8.18pct，数据日 2026-12-10）｜趋势未破位",
+              "reversal": {
+                "reason": "放量阴线后摆动结构未抬高",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": false,
+                "mainline_breakdown": false
+              },
+              "stage_source": "inherited_basis",
+              "intraday_factors": {
+                "intr_pct": -1.02,
+                "intr_ma20": 3597.75608,
+                "intr_close": 3615.4,
+                "intr_ratio": 0.27813935681470137,
+                "captured_at": "2026-12-11T12:25:32.319220+08:00",
+                "mainline_pct": null,
+                "triggered_rules": [
+                  "B"
+                ],
+                "threshold_version": "v1-20261104"
+              }
+            },
+            "position_index": 2,
+            "basis_data_date": "20261210",
+            "delta_narrative": "顺位从第3位前移至第2位，主线半导体设备超额8.18点未变，仅节奏提前",
+            "event_high_hint": "",
+            "intraday_signal": {
+              "kind": "none",
+              "text": null,
+              "metrics": {
+                "intr_pct": -1.02,
+                "intr_ratio": 0.27813935681470137,
+                "amount_ratio": 2.4,
+                "intr_ma20_gap_pct": 0.49
+              },
+              "missing": [],
+              "conditions": {
+                "pct": false,
+                "price": true,
+                "volume": true,
+                "breadth": false
+              },
+              "threshold_version": "rv1-20261130"
+            },
+            "policy_catalyst": null,
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3652.71 点，20 日均线 3598.70 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "可以加仓",
+                  "status": "supporting",
+                  "judgement": "成立·强",
+                  "value_text": "半导体设备（成立·强）"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 84%"
+                },
+                {
+                  "key": "reversal",
+                  "effect": "不影响仓位",
+                  "status": "neutral",
+                  "judgement": "未确认",
+                  "value_text": "距 ma20 +1.5%，成交额 1.05 倍，上涨占比 84%"
+                }
+              ],
+              "probe": {
+                "state": "active",
+                "break_days": 0,
+                "entered_date": "2026-11-27",
+                "last_check_date": "2026-12-11"
+              },
+              "adjust": 0,
+              "gate_hit": false,
+              "base_index": 2,
+              "final_index": 2,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [],
+              "ledger_version": "1.0",
+              "mainline_state": "established",
+              "event_off_index": 3,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "position_source": "intraday_adjusted",
+            "reversal_confirm": null,
+            "temperature_note": "情绪温度 71.2（近 7 日 -11.8）",
+            "mainline_snapshot": {
+              "name": "半导体设备",
+              "state": "established",
+              "excess": 8.18,
+              "strength": "strong"
+            },
+            "next_event_anchor": null,
+            "temperature_series": [
+              {
+                "date": "2026-12-02",
+                "score": 83
+              },
+              {
+                "date": "2026-12-03",
+                "score": 70.2
+              },
+              {
+                "date": "2026-12-04",
+                "score": 39.8
+              },
+              {
+                "date": "2026-12-07",
+                "score": 50.2
+              },
+              {
+                "date": "2026-12-08",
+                "score": 79.2
+              },
+              {
+                "date": "2026-12-09",
+                "score": 60.2
+              },
+              {
+                "date": "2026-12-10",
+                "score": 71.2
+              }
+            ],
+            "event_source_missing": false,
+            "event_window_near_end_date": "2026-12-18"
+          },
+          "target_date": "2026-12-11",
+          "refresh_slot": "midday",
+          "schema_version": "1.0",
+          "synthesis_available": false
+        }
+      },
+      {
+        "refresh_slot": "morning",
+        "created_at": "2026-12-10T17:01:34.043Z",
+        "content": {
+          "evidence": {
+            "stage": "launch",
+            "position": {
+              "text": "七成~八成",
+              "index": 3,
+              "action": "add",
+              "direction": "bullish"
+            },
+            "certainty": "low",
+            "data_missing": [
+              "涨跌家数数据缺失（当天没有收盘统计）"
+            ],
+            "stage_reason": "沿用收盘判断（2026-12-10）：情绪回升+量能配合，启动",
+            "stage_source": "inherited_basis",
+            "event_anchors": [],
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3652.71 点，20 日均线 3598.70 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "可以加仓",
+                  "status": "supporting",
+                  "judgement": "成立·强",
+                  "value_text": "半导体设备（成立·强）"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 84%"
+                },
+                {
+                  "key": "reversal",
+                  "effect": "不影响仓位",
+                  "status": "neutral",
+                  "judgement": "未确认",
+                  "value_text": "距 ma20 +1.5%，成交额 1.05 倍，上涨占比 84%"
+                }
+              ],
+              "probe": {
+                "state": "active",
+                "break_days": 0,
+                "entered_date": "2026-11-27",
+                "last_check_date": "2026-12-11"
+              },
+              "adjust": 1,
+              "gate_hit": false,
+              "base_index": 2,
+              "final_index": 3,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [],
+              "ledger_version": "1.0",
+              "mainline_state": "established",
+              "event_off_index": 3,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "certainty_reason": "多空未共振，观望"
+          },
+          "synthesis": null,
+          "basis_date": "2026-12-10",
+          "rhythm_card": {
+            "delta": {
+              "gaps": [],
+              "prev": {
+                "slot": "after_close",
+                "lag_days": 0,
+                "created_at": null,
+                "target_date": "2026-12-11",
+                "slot_fallback": false
+              },
+              "stage": {
+                "to": "launch",
+                "from": "launch"
+              },
+              "review": null,
+              "version": "1.0",
+              "blocking": {
+                "added": [],
+                "resolved": [],
+                "persisting": []
+              },
+              "mainline": {
+                "to_name": "半导体设备",
+                "from_name": "半导体设备",
+                "to_excess": 8.18,
+                "from_excess": 8.18,
+                "strength_changed": false
+              },
+              "position": {
+                "changed": false,
+                "to_index": 3,
+                "from_index": 3
+              },
+              "default_key": "none"
+            },
+            "force": null,
+            "level": "normal",
+            "phase": "launch",
+            "score": 40,
+            "branches": [],
+            "conflict": false,
+            "basis_status": "exact",
+            "data_missing": [
+              "涨跌家数数据缺失（当天没有收盘统计）",
+              "这次没有生成情景分支"
+            ],
+            "event_window": [
+              {
+                "date": "2026-12-18",
+                "type": "delivery",
+                "title": "2026-12 股指期货交割日",
+                "importance": "medium"
+              }
+            ],
+            "position_band": {
+              "text": "建议仓位：七成~八成"
+            },
+            "position_kind": "reversal_probe",
+            "causality_text": {
+              "lead": "均线震荡，主线成立·强，最后仓位定在七成~八成",
+              "lines": []
+            },
+            "market_thermal": null,
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：半导体·半导体设备（主线成立·强，超额 +8.18pct，数据日 2026-12-10）｜趋势未破位",
+              "reversal": {
+                "reason": "放量阴线后摆动结构未抬高",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": false,
+                "mainline_breakdown": false
+              },
+              "stage_source": "inherited_basis",
+              "intraday_factors": null
+            },
+            "position_index": 3,
+            "basis_data_date": "20261210",
+            "delta_narrative": "本次与上一张卡无实质变化，持仓位次与主线超额8.18个百分点均未变",
+            "event_high_hint": "",
+            "intraday_signal": null,
+            "policy_catalyst": null,
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3652.71 点，20 日均线 3598.70 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "可以加仓",
+                  "status": "supporting",
+                  "judgement": "成立·强",
+                  "value_text": "半导体设备（成立·强）"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 84%"
+                },
+                {
+                  "key": "reversal",
+                  "effect": "不影响仓位",
+                  "status": "neutral",
+                  "judgement": "未确认",
+                  "value_text": "距 ma20 +1.5%，成交额 1.05 倍，上涨占比 84%"
+                }
+              ],
+              "probe": {
+                "state": "active",
+                "break_days": 0,
+                "entered_date": "2026-11-27",
+                "last_check_date": "2026-12-11"
+              },
+              "adjust": 1,
+              "gate_hit": false,
+              "base_index": 2,
+              "final_index": 3,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [],
+              "ledger_version": "1.0",
+              "mainline_state": "established",
+              "event_off_index": 3,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "position_source": "inherited_basis",
+            "reversal_confirm": null,
+            "temperature_note": "情绪温度 71.2（近 7 日 -11.8）",
+            "mainline_snapshot": {
+              "name": "半导体设备",
+              "state": "established",
+              "excess": 8.18,
+              "strength": "strong"
+            },
+            "next_event_anchor": null,
+            "temperature_series": [
+              {
+                "date": "2026-12-02",
+                "score": 83
+              },
+              {
+                "date": "2026-12-03",
+                "score": 70.2
+              },
+              {
+                "date": "2026-12-04",
+                "score": 39.8
+              },
+              {
+                "date": "2026-12-07",
+                "score": 50.2
+              },
+              {
+                "date": "2026-12-08",
+                "score": 79.2
+              },
+              {
+                "date": "2026-12-09",
+                "score": 60.2
+              },
+              {
+                "date": "2026-12-10",
+                "score": 71.2
+              }
+            ],
+            "event_source_missing": false,
+            "event_window_near_end_date": "2026-12-18"
+          },
+          "target_date": "2026-12-11",
+          "refresh_slot": "morning",
+          "schema_version": "1.0",
+          "synthesis_available": false
+        }
+      },
+      {
+        "refresh_slot": "after_close",
+        "created_at": "2026-12-10T04:05:00.728Z",
+        "content": {
+          "evidence": {
+            "stage": "launch",
+            "position": {
+              "text": "七成~八成",
+              "index": 3,
+              "action": "add",
+              "direction": "bullish"
+            },
+            "certainty": "medium",
+            "data_missing": [],
+            "stage_reason": "情绪回升+量能配合，启动",
+            "stage_source": "computed",
+            "event_anchors": [],
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "effect": "按两成打底",
+                  "status": "neutral",
+                  "judgement": "震荡",
+                  "value_text": "收盘 3652.71 点，20 日均线 3598.70 点"
+                },
+                {
+                  "key": "mainline",
+                  "effect": "可以加仓",
+                  "status": "supporting",
+                  "judgement": "成立·强",
+                  "value_text": "半导体设备（成立·强）"
+                },
+                {
+                  "key": "event",
+                  "effect": "不影响仓位",
+                  "status": "missing",
+                  "judgement": "数据缺失",
+                  "value_text": "没有事件，距事件天数也算不出"
+                },
+                {
+                  "key": "breadth",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral",
+                  "judgement": "偏强",
+                  "value_text": "上涨占比 84%"
+                },
+                {
+                  "key": "reversal",
+                  "effect": "不影响仓位",
+                  "status": "neutral",
+                  "judgement": "未确认",
+                  "value_text": "距 ma20 +1.5%，成交额 1.05 倍，上涨占比 84%"
+                }
+              ],
+              "probe": {
+                "state": "active",
+                "break_days": 0,
+                "entered_date": "2026-11-27",
+                "last_check_date": "2026-12-11"
+              },
+              "adjust": 1,
+              "gate_hit": false,
+              "base_index": 2,
+              "final_index": 3,
+              "gate_blocked": false,
+              "insufficient": false,
+              "watch_points": [],
+              "ledger_version": "1.0",
+              "mainline_state": "established",
+              "event_off_index": 3,
+              "event_applied_kind": null,
+              "mainline_breakdown": false
+            },
+            "certainty_reason": "部分维度确认，待更多信号",
+            "market_state": "trend_up",
+            "market_state_evidence": {
+              "status": "ok",
+              "state": "trend_up",
+              "threshold_version": "ms-v1-20261215",
+              "trend_anchor": 1.0,
+              "ma_alignment": 1.017,
+              "realized_volatility": 1.1896,
+              "volatility_percentile": 0.8,
+              "evidence_date": "2026-12-10",
+              "missing": []
+            },
+            "break_signals": [],
+            "break_signals_gap": null,
+            "raw_position_index": 3,
+            "final_position_index": 3,
+            "state_cap_index": 4,
+            "capped_by_state": false,
+            "cap_note": null
+          },
+          "synthesis": null,
+          "basis_date": "2026-12-10",
+          "rhythm_card": {
+            "delta": {
+              "gaps": [
+                {
+                  "key": "mainline",
+                  "unit": "pct",
+                  "to_gap": null,
+                  "from_gap": 0.05
+                }
+              ],
+              "prev": {
+                "slot": "after_close",
+                "lag_days": 1,
+                "created_at": null,
+                "target_date": "2026-12-10",
+                "slot_fallback": false
+              },
+              "stage": {
+                "to": "launch",
+                "from": "ebb"
+              },
+              "review": {
+                "up_ratio": null,
+                "index_pct_chg": 0.49,
+                "prev_target_date": "2026-12-10",
+                "prev_position_text": "建议仓位：轻仓~三成"
+              },
+              "version": "1.0",
+              "blocking": {
+                "added": [],
+                "resolved": [
+                  "mainline"
+                ],
+                "persisting": []
+              },
+              "mainline": {
+                "to_name": "半导体设备",
+                "from_name": null,
+                "to_excess": 8.18,
+                "from_excess": null,
+                "strength_changed": true
+              },
+              "position": {
+                "changed": true,
+                "to_index": 3,
+                "from_index": 1
+              },
+              "default_key": "mainline"
+            },
+            "force": null,
+            "level": "normal",
+            "phase": "launch",
+            "score": 40,
+            "branches": [],
+            "conflict": false,
+            "basis_status": "exact",
+            "data_missing": [
+              "这次没有生成情景分支"
+            ],
+            "event_window": [
+              {
+                "date": "2026-12-18",
+                "type": "delivery",
+                "title": "2026-12 股指期货交割日",
+                "importance": "medium"
+              }
+            ],
+            "position_band": {
+              "text": "建议仓位：七成~八成"
+            },
+            "position_kind": "reversal_probe",
+            "causality_text": {
+              "lead": "均线震荡，主线成立·强，最后仓位定在七成~八成",
+              "lines": []
+            },
+            "market_thermal": null,
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：半导体·半导体设备（主线成立·强，超额 +8.18pct，数据日 2026-12-10）｜趋势未破位",
+              "reversal": {
+                "reason": "放量阴线后摆动结构未抬高",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": false,
+                "mainline_breakdown": false
+              },
+              "stage_source": "computed",
+              "intraday_factors": null
+            },
+            "position_index": 3,
+            "basis_data_date": "20261210",
+            "delta_narrative": "主线矛盾突出：半导体设备成主线，超额8.18个百分点，阶段由退潮转启动",
+            "event_high_hint": "",
+            "intraday_signal": null,
+            "policy_catalyst": {
+              "active": false,
+              "headline": null,
+              "hit_date": null,
+              "matched_theme": [],
+              "matched_subject": [],
+              "threshold_version": "rv1-20261130"
+            },
+            "position_ledger": {
+              "items": [
+                {
+                  "key": "trend",
+                  "value_text": "收盘 3652.71 点，20 日均线 3598.70 点",
+                  "judgement": "震荡",
+                  "effect": "按两成打底",
+                  "status": "neutral"
+                },
+                {
+                  "key": "mainline",
+                  "value_text": "半导体设备（成立·强）",
+                  "judgement": "成立·强",
+                  "effect": "可以加仓",
+                  "status": "supporting"
+                },
+                {
+                  "key": "event",
+                  "value_text": "没有事件，距事件天数也算不出",
+                  "judgement": "数据缺失",
+                  "effect": "不影响仓位",
+                  "status": "missing"
+                },
+                {
+                  "key": "breadth",
+                  "value_text": "上涨占比 84%",
+                  "judgement": "偏强",
+                  "effect": "只影响把握程度，不改仓位",
+                  "status": "neutral"
+                },
+                {
+                  "key": "reversal",
+                  "value_text": "距 ma20 +1.5%，成交额 1.05 倍，上涨占比 84%",
+                  "judgement": "未确认",
+                  "effect": "不影响仓位",
+                  "status": "neutral"
+                },
+                {
+                  "key": "market_state",
+                  "value_text": "市场状态：上升趋势（上限八成~满仓）",
+                  "judgement": "上升趋势",
+                  "effect": "未触发上限",
+                  "status": "neutral"
+                }
+              ],
+              "base_index": 2,
+              "adjust": 1,
+              "final_index": 3,
+              "gate_hit": false,
+              "mainline_breakdown": false,
+              "insufficient": false,
+              "gate_blocked": false,
+              "mainline_state": "established",
+              "event_off_index": 3,
+              "event_applied_kind": null,
+              "watch_points": [],
+              "probe": {
+                "state": "active",
+                "entered_date": "2026-11-27",
+                "break_days": 0,
+                "last_check_date": "2026-12-11"
+              },
+              "raw_index": 3,
+              "state_cap_index": 4,
+              "market_state": "trend_up",
+              "capped_by_state": false,
+              "ledger_version": "1.0"
+            },
+            "position_source": "after_close_base",
+            "reversal_confirm": {
+              "ma20": 3598.7,
+              "close": 3652.7078,
+              "day_pct": 0.49,
+              "missing": [],
+              "confirmed": false,
+              "conditions": {
+                "price": true,
+                "volume": false,
+                "breadth": true
+              },
+              "amount_ratio": 1.05,
+              "ma20_gap_pct": 1.5,
+              "breadth_ratio": 0.8370967741935483,
+              "threshold_version": "rv1-20261130",
+              "reclaimed_days_ago": 3
+            },
+            "temperature_note": "情绪温度 71.2（近 7 日 -11.8）",
+            "mainline_snapshot": {
+              "name": "半导体设备",
+              "state": "established",
+              "excess": 8.18,
+              "strength": "strong"
+            },
+            "next_event_anchor": null,
+            "temperature_series": [
+              {
+                "date": "2026-12-02",
+                "score": 83
+              },
+              {
+                "date": "2026-12-03",
+                "score": 70.2
+              },
+              {
+                "date": "2026-12-04",
+                "score": 39.8
+              },
+              {
+                "date": "2026-12-07",
+                "score": 50.2
+              },
+              {
+                "date": "2026-12-08",
+                "score": 79.2
+              },
+              {
+                "date": "2026-12-09",
+                "score": 60.2
+              },
+              {
+                "date": "2026-12-10",
+                "score": 71.2
+              }
+            ],
+            "event_source_missing": false,
+            "event_window_near_end_date": "2026-12-18",
+            "market_state": "trend_up",
+            "market_state_evidence": {
+              "status": "ok",
+              "state": "trend_up",
+              "threshold_version": "ms-v1-20261215",
+              "trend_anchor": 1.0,
+              "ma_alignment": 1.017,
+              "realized_volatility": 1.1896,
+              "volatility_percentile": 0.8,
+              "evidence_date": "2026-12-10",
+              "missing": []
+            },
+            "raw_position_index": 3,
+            "raw_position_text": "七成~八成",
+            "final_position_index": 3,
+            "final_position_text": "七成~八成",
+            "state_cap_index": 4,
+            "capped_by_state": false,
+            "cap_note": null,
+            "break_signals": [],
+            "break_signals_gap": null
+          },
+          "target_date": "2026-12-11",
+          "refresh_slot": "after_close",
+          "schema_version": "1.0",
+          "synthesis_available": false
+        }
+      }
+    ]
+  },
+  "_fixture": {
+    "source": "production detail JSON 2026-12-11 + frozen Tushare index_daily",
+    "mode": "historical_reconstruction"
+  }
+}

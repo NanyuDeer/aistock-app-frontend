@@ -1,4 +1,10 @@
-import type { RhythmBranch, RhythmCard } from '@/shared/api/modules/agent'
+import type {
+  RhythmBranch,
+  RhythmBreakSignal,
+  RhythmCard,
+  RhythmMarketState,
+  RhythmMarketStateStatus,
+} from '@/shared/api/modules/agent'
 import { formatBandText } from '@/shared/utils/rhythmBand'
 import { positionShort } from '@/shared/utils/rhythmColors'
 import { shanghaiDateTimeParts } from '@/shared/utils/tradingTime'
@@ -33,6 +39,17 @@ export interface RhythmInsightCard {
   time: string
   /** 生成时刻灰字（次行；created_at 上海时区 HH:MM，恒真展示，不做补偿） */
   timeNote?: string
+  /** 任务 5：市场四态/焦点/压档与破局条件（旧报告缺省 → 走旧 InsightCard 布局） */
+  marketState?: RhythmMarketState | null
+  marketStateStatus?: RhythmMarketStateStatus | null
+  focus?: string
+  positionText?: string
+  positionIndex?: number | null
+  cappedByState?: boolean
+  capNote?: string
+  breakSignals?: RhythmBreakSignal[]
+  breakSignalsGap?: string
+  traceText?: string
 }
 
 const SLOT_LABEL: Record<string, string> = { after_close: '收盘后', morning: '盘前', midday: '午间', tail: '尾盘' }
@@ -147,6 +164,25 @@ export function toRhythmInsight(
   )
   const { time, timeNote } = formatCardTimeParts(targetDate, slot, createdAt)
 
+  const hasMarketState =
+    card.market_state !== undefined && card.market_state !== null
+  const hasStateEvidence = card.market_state_evidence !== undefined && card.market_state_evidence !== null
+  const marketFields = hasMarketState || hasStateEvidence
+    ? {
+        marketState: card.market_state ?? null,
+        marketStateStatus: card.market_state_evidence?.status
+          ?? (hasMarketState ? 'ok' : 'pending'),
+        focus: deriveFocus(card, targetDate),
+        positionText,
+        positionIndex: card.position_index ?? null,
+        cappedByState: card.capped_by_state === true,
+        capNote: card.cap_note || undefined,
+        breakSignals: (card.break_signals ?? []).slice(0, 3),
+        breakSignalsGap: card.break_signals_gap || undefined,
+        traceText: trace,
+      }
+    : {}
+
   return {
     title,
     trace,
@@ -154,7 +190,44 @@ export function toRhythmInsight(
     structured: structured.length ? { conditions: structured } : undefined,
     time,
     timeNote,
+    ...marketFields,
   }
+}
+
+/**
+ * 当前焦点（纯字段派生，不调 LLM、不臆造；只用有证据的来源）：
+ * 1) 确属临近的高优先级事件（next_event_anchor.importance === "high"，分析窗本就 ≤5 交易日）；
+ * 2) 有证据的主线（mainline_snapshot.state === "established" 且有名称）；
+ * 3) 指标（break_signals 中的指标观察对象 + 阈值）；
+ * 均无依据时返回 undefined（前端不渲染该行）。中优先级/普通日程不冒充「高优先级事件」。
+ */
+function deriveFocus(card: RhythmCard, _targetDate: string): string | undefined {
+  const anchor = card.next_event_anchor
+  if (anchor?.title && anchor.importance === 'high') {
+    return anchor.event_date ? `${anchor.title}（${anchor.event_date}）` : anchor.title
+  }
+  const mainline = card.mainline_snapshot
+  if (mainline && mainline.state === 'established' && mainline.name) {
+    const strength = mainline.strength === 'strong'
+      ? '强'
+      : mainline.strength === 'weak' ? '弱' : ''
+    const detail: string[] = []
+    if (strength) detail.push(`成立·${strength}`)
+    if (typeof mainline.excess === 'number') {
+      const sign = mainline.excess >= 0 ? '+' : ''
+      detail.push(`超额 ${sign}${mainline.excess.toFixed(2)}pct`)
+    }
+    return detail.length
+      ? `主线：${mainline.name}（${detail.join('，')}）`
+      : `主线：${mainline.name}`
+  }
+  const indicator = (card.break_signals ?? []).find((s) => s.source === 'indicator')
+  if (indicator?.watch) {
+    return indicator.threshold
+      ? `${indicator.watch}：${indicator.threshold}`
+      : indicator.watch
+  }
+  return undefined
 }
 
 /** 溯源行：一句因果 + 全部明细，用「；」连接（key 由 InsightCard 的 traceWord 渲染成「溯源」）。

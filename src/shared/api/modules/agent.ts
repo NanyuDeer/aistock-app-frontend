@@ -540,7 +540,7 @@ export interface RhythmBranch {
  * status 语义：blocking 正在压低档位 / neutral 有数据无影响 / supporting 抬高档位 /
  * **missing 数据不可用（不得当作 neutral，前端须显式标注「数据不可用」而非隐藏该行）**。
  */
-export type RhythmLedgerItemKey = 'trend' | 'mainline' | 'event' | 'breadth' | 'retreat'
+export type RhythmLedgerItemKey = 'trend' | 'mainline' | 'event' | 'breadth' | 'retreat' | 'market_state'
 export type RhythmLedgerItemStatus = 'blocking' | 'neutral' | 'supporting' | 'missing'
 export interface RhythmLedgerItem {
   key: RhythmLedgerItemKey
@@ -603,6 +603,12 @@ export interface RhythmPositionLedger {
   mainline_state?: 'established' | 'none' | 'unavailable' | null
   watch_points?: RhythmWatchPoint[]
   ledger_version?: string
+  /** 任务 5：本槽执行完现行规则后的 0–4 档位（旧报告缺省 null） */
+  raw_index?: number | null
+  /** 任务 5：四态上限档位（4/2/1/1；旧报告缺省 null） */
+  state_cap_index?: number | null
+  market_state?: RhythmMarketState | null
+  capped_by_state?: boolean
 }
 
 /** 溯源文案（Python 侧 render_causality 确定性生成）：前端原样展示，禁拼接/禁推断阈值 */
@@ -658,6 +664,10 @@ export interface RhythmDelta {
   version?: string
 }
 
+/** 市场四态（任务 5）：上升 / 横盘 / 下降 / 转换中 */
+export type RhythmMarketState = 'trend_up' | 'range' | 'trend_down' | 'transition'
+export type RhythmMarketStateStatus = 'ok' | 'pending'
+
 /**
  * 破局条件（rhythm_card.break_signals；任务 2 接入点一补 expected_at）。
  * 后端 BreakSignal schema 同构：direction up|down / watch 观察对象 / threshold 可核验阈值 /
@@ -668,8 +678,22 @@ export interface RhythmBreakSignal {
   watch: string
   threshold: string
   source: 'calendar' | 'indicator' | 'event'
+  /** 预计时间；null/缺失 → 前端显示「待定」 */
   expected_at?: string | null
-  evidence_date: string
+  /** 证据日（阈值来源的行情日） */
+  evidence_date?: string
+}
+
+export interface RhythmMarketStateEvidence {
+  status: RhythmMarketStateStatus
+  state?: RhythmMarketState | null
+  threshold_version?: string
+  trend_anchor?: number | null
+  ma_alignment?: number | null
+  realized_volatility?: number | null
+  volatility_percentile?: number | null
+  evidence_date?: string | null
+  missing?: string[]
 }
 
 export interface RhythmCard {
@@ -717,8 +741,18 @@ export interface RhythmCard {
   /** 本卡主线事实快照（2026-12 接线）：与继承账本的 mainline_state 不一致时，
    *  前端用它刷新主线行文案并注明「仓位仍按收盘定档结论」，不改档位。 */
   mainline_snapshot?: RhythmMainlineSnapshot | null
+  /** 任务 5：市场四态（旧报告缺失 → 走旧布局，不显示状态/破局块） */
+  market_state?: RhythmMarketState | null
+  market_state_evidence?: RhythmMarketStateEvidence | null
+  raw_position_index?: number | null
+  raw_position_text?: string | null
+  final_position_index?: number | null
+  final_position_text?: string | null
+  state_cap_index?: number | null
+  capped_by_state?: boolean
+  cap_note?: string | null
   /** 破局条件（任务 2 接入点一）：expected_at 由经济日历匹配填充，缺失 = 待定 */
-  break_signals?: RhythmBreakSignal[]
+  break_signals?: RhythmBreakSignal[] | null
   break_signals_gap?: string | null
 }
 export interface RhythmMasterContent {

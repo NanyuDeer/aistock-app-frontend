@@ -1,0 +1,450 @@
+{
+  "code": 0,
+  "data": {
+    "date": "2026-09-17",
+    "versions": [
+      {
+        "refresh_slot": "midday",
+        "created_at": "2026-09-16T20:30:19.721Z",
+        "content": {
+          "evidence": {
+            "stage": "ebb",
+            "position": {
+              "text": "轻仓~观望",
+              "action": "hold",
+              "direction": "neutral"
+            },
+            "certainty": "medium",
+            "data_missing": [],
+            "stage_reason": "沿用收盘基准（2026-09-16）：温度回落/量能转弱，退潮",
+            "event_anchors": [],
+            "certainty_reason": "部分维度确认，待更多信号"
+          },
+          "synthesis": {
+            "mainline": [],
+            "narrative": "退潮期量能转弱、温度回落，确定性中等，倾向轻仓观望等待信号，不构成投资建议。",
+            "launch_outlook": []
+          },
+          "basis_date": "2026-09-16",
+          "rhythm_card": {
+            "level": "low",
+            "score": 20,
+            "branches": [
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bullish",
+                  "threshold": "站稳 +0.5%"
+                },
+                "condition": {
+                  "hi": null,
+                  "lo": 10765.38,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "放量（>10765亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "放量突破压力位",
+                  "range": "3995.18-4071.40",
+                  "validity": 5,
+                  "direction": "bullish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "6~8 成，顺势持有"
+                  },
+                  "change": "+2 成",
+                  "direction": "add"
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bearish",
+                  "threshold": "跌破 -0.5%"
+                },
+                "condition": {
+                  "hi": 7176.92,
+                  "lo": null,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "缩量（<7177亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "缩量回踩支撑位",
+                  "range": "3766.49-3842.72",
+                  "validity": 5,
+                  "direction": "bearish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "空仓~观察（冰点修复窗口属博弈，非确定性加仓信号）"
+                  },
+                  "change": "-1 成",
+                  "direction": "reduce"
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "neutral",
+                  "threshold": "区间震荡"
+                },
+                "condition": {
+                  "hi": 10765.38,
+                  "lo": 7176.92,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "平量",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "区间震荡",
+                  "range": "3842.72-3995.18",
+                  "validity": 5,
+                  "direction": "neutral"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "半仓~6 成，中性偏多"
+                  },
+                  "change": "持仓不变",
+                  "direction": "hold"
+                }
+              }
+            ],
+            "conflict": false,
+            "data_missing": [],
+            "event_window": [],
+            "position_band": {
+              "text": "建议仓位：空仓观望"
+            },
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：数据不可用｜指数破位",
+              "reversal": {
+                "reason": "放量阴线后摆动结构未抬高",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": true,
+                "mainline_breakdown": null
+              }
+            },
+            "basis_data_date": "20260916",
+            "event_high_hint": "",
+            "next_event_anchor": null,
+            "temperature_series": [],
+            "event_source_missing": false
+          },
+          "target_date": "2026-09-17",
+          "refresh_slot": "midday",
+          "schema_version": "1.0",
+          "synthesis_available": true
+        }
+      },
+      {
+        "refresh_slot": "morning",
+        "created_at": "2026-09-16T17:00:14.143Z",
+        "content": {
+          "evidence": {
+            "stage": "ebb",
+            "position": {
+              "text": "轻仓~观望",
+              "action": "hold",
+              "direction": "neutral"
+            },
+            "certainty": "medium",
+            "data_missing": [],
+            "stage_reason": "沿用收盘基准（2026-09-16）：温度回落/量能转弱，退潮",
+            "event_anchors": [],
+            "certainty_reason": "部分维度确认，待更多信号"
+          },
+          "synthesis": {
+            "mainline": [],
+            "narrative": "退潮期量能转弱、温度回落，主力偏防守，参考轻仓观望，待新锚点确认。不构成投资建议。",
+            "launch_outlook": []
+          },
+          "basis_date": "2026-09-16",
+          "rhythm_card": {
+            "level": "low",
+            "score": 20,
+            "branches": [
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bullish",
+                  "threshold": "站稳 +0.5%"
+                },
+                "condition": {
+                  "hi": null,
+                  "lo": 10765.38,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "放量（>10765亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "放量突破压力位",
+                  "range": "3995.18-4071.40",
+                  "validity": 5,
+                  "direction": "bullish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "6~8 成，顺势持有"
+                  },
+                  "change": "+2 成",
+                  "direction": "add"
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bearish",
+                  "threshold": "跌破 -0.5%"
+                },
+                "condition": {
+                  "hi": 7176.92,
+                  "lo": null,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "缩量（<7177亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "缩量回踩支撑位",
+                  "range": "3766.49-3842.72",
+                  "validity": 5,
+                  "direction": "bearish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "空仓~观察（冰点修复窗口属博弈，非确定性加仓信号）"
+                  },
+                  "change": "-1 成",
+                  "direction": "reduce"
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "neutral",
+                  "threshold": "区间震荡"
+                },
+                "condition": {
+                  "hi": 10765.38,
+                  "lo": 7176.92,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "平量",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "区间震荡",
+                  "range": "3842.72-3995.18",
+                  "validity": 5,
+                  "direction": "neutral"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "半仓~6 成，中性偏多"
+                  },
+                  "change": "持仓不变",
+                  "direction": "hold"
+                }
+              }
+            ],
+            "conflict": false,
+            "data_missing": [],
+            "event_window": [],
+            "position_band": {
+              "text": "建议仓位：空仓观望"
+            },
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：数据不可用｜指数破位",
+              "reversal": {
+                "reason": "放量阴线后摆动结构未抬高",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": true,
+                "mainline_breakdown": null
+              }
+            },
+            "basis_data_date": "20260916",
+            "event_high_hint": "",
+            "next_event_anchor": null,
+            "temperature_series": [],
+            "event_source_missing": false
+          },
+          "target_date": "2026-09-17",
+          "refresh_slot": "morning",
+          "schema_version": "1.0",
+          "synthesis_available": true
+        }
+      },
+      {
+        "refresh_slot": "after_close",
+        "created_at": "2026-09-16T00:05:11.761Z",
+        "content": {
+          "evidence": {
+            "stage": "ebb",
+            "position": {
+              "text": "轻仓~观望",
+              "action": "hold",
+              "direction": "neutral"
+            },
+            "certainty": "medium",
+            "data_missing": [],
+            "stage_reason": "温度回落/量能转弱，退潮",
+            "event_anchors": [],
+            "certainty_reason": "部分维度确认，待更多信号"
+          },
+          "synthesis": {
+            "mainline": [],
+            "narrative": "退潮期量能转弱，确定性有限，倾向轻仓观望等待信号确认，不构成投资建议。",
+            "launch_outlook": []
+          },
+          "basis_date": "2026-09-16",
+          "rhythm_card": {
+            "level": "low",
+            "score": 20,
+            "branches": [
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bullish",
+                  "threshold": "站稳 +0.5%"
+                },
+                "condition": {
+                  "hi": null,
+                  "lo": 10765.38,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "放量（>10765亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "放量突破压力位",
+                  "range": "3995.18-4071.40",
+                  "validity": 5,
+                  "direction": "bullish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "6~8 成，顺势持有"
+                  },
+                  "change": "+2 成",
+                  "direction": "add"
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "bearish",
+                  "threshold": "跌破 -0.5%"
+                },
+                "condition": {
+                  "hi": 7176.92,
+                  "lo": null,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "缩量（<7177亿）",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "缩量回踩支撑位",
+                  "range": "3766.49-3842.72",
+                  "validity": 5,
+                  "direction": "bearish"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "空仓~观察（冰点修复窗口属博弈，非确定性加仓信号）"
+                  },
+                  "change": "-1 成",
+                  "direction": "reduce"
+                }
+              },
+              {
+                "anchor": {
+                  "metric": "index_close",
+                  "direction": "neutral",
+                  "threshold": "区间震荡"
+                },
+                "condition": {
+                  "hi": 10765.38,
+                  "lo": 7176.92,
+                  "kind": "interval",
+                  "unit": "亿元",
+                  "label": "平量",
+                  "indicator": "成交额"
+                },
+                "conclusion": {
+                  "note": "区间震荡",
+                  "range": "3842.72-3995.18",
+                  "validity": 5,
+                  "direction": "neutral"
+                },
+                "touch_strength": null,
+                "position_action": {
+                  "band": {
+                    "text": "半仓~6 成，中性偏多"
+                  },
+                  "change": "持仓不变",
+                  "direction": "hold"
+                }
+              }
+            ],
+            "conflict": false,
+            "data_missing": [],
+            "event_window": [],
+            "position_band": {
+              "text": "建议仓位：空仓观望"
+            },
+            "phase_evidence": {
+              "slope": null,
+              "reason": "主线：数据不可用｜指数破位",
+              "reversal": {
+                "reason": "放量阴线后摆动结构未抬高",
+                "confirmed": false,
+                "insufficient": false
+              },
+              "technical": {
+                "insufficient": false,
+                "index_breakdown": true,
+                "mainline_breakdown": null
+              }
+            },
+            "position_index": 0,
+            "basis_data_date": "20260916",
+            "event_high_hint": "",
+            "next_event_anchor": null,
+            "temperature_series": [],
+            "event_source_missing": false
+          },
+          "target_date": "2026-09-17",
+          "refresh_slot": "after_close",
+          "schema_version": "1.0",
+          "synthesis_available": true
+        }
+      }
+    ]
+  }
+}
