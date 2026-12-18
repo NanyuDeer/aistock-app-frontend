@@ -118,7 +118,8 @@ AiStock App 前端，基于 uni-app + Vue 3 + TypeScript，一套代码覆盖 Ap
 | 持仓管理 | `portfolio/index.vue` | 持仓分析 |
 | 事件传导链 | `event-chain/index.vue` | 事件传导链路可视化 |
 | 估值分析 | `valuation/index.vue` | 个股估值 |
-| 交易复盘 | `review/index.vue` | 新旧链回放对照（G13，只读 `review_rerun`）：日期、现象变化、旧链/新链 status/主因/候选数/证据数/回改次数/摘要；入口在个人中心「交易复盘」。**不得读/覆盖当日生产 review 行** |
+| 交易复盘 | `review/index.vue` | 新旧链回放对照（G13，只读 `review_rerun`）：日期、现象变化、旧链/新链 status/主因/候选数/证据数/回改次数/摘要；入口在个人中心「交易复盘」。**不得读/覆盖当日生产 review 行**。每张卡片底部「查看研判详情」→ `uni.navigateTo('/pages-sub-app/review/judgment?date=...')`（任务 7，2026-12-19） |
+| 研判详情 | `review/judgment.vue` + `review/judgmentDisplay.ts` + `review/components/FiveQuestionsPanel.vue` + `review/components/JudgmentRefutationBlock.vue` | 任务 7 前端研判详情页（FB-1~FB-8 + 反对意见）：读 `reviewReportApi.getByDate(date)`（`GET /agent/report/review/:date`）的 `content.five_questions`；固定五问（缺失补占位）/Q3 主动不答（过滤 `official_release_proof_unavailable` 机器码）/Q2 链条（仅确定性 `transmission_depth.chain` 画节点+箭头，无 chain 不编造、仅 1-2 环才提示不足 3 环）与深度三档（fact 提示「分析较浅」）/Q4 固定三小块 + Q4 的 claims 同样拦截精确百分比（FB-6）/来源与 `parent_judgment_ids` 血缘/五问分歧；反对意见块四态 + 覆盖范围 + 逐条反证 + 替代解释（无绿勾），`invalid_if.verify_at` 转上海时间；旧报告无 `five_questions` 显示「该日研判暂无五问数据」空态；`date` 入参校验 `YYYY-MM-DD`，`payload.date` 与请求日不一致时显示「当日暂无研判，当前展示最近一份：{date}」提示条（2026-12-19 审查修复：Q4 claims 拦截 / 无 chain 不画箭头 / 日期错配提示 + excluded `time`/verify_at 格式化） |
 | AI 对话 | `chat/index.vue` | App 专属 AI 对话（含 AI 思考过程卡片 ReasoningCard，P3-fix；流式过程实时思考链渲染 `streamingReasoning`，P3-fix-2；标题旁「会话」入口 + onLoad 自动建会话 + 首次用户消息 fire-and-forget upsert，P9） |
 | 会话管理 | `chat/sessions.vue` | 会话列表页（P9，pages.json 注册于 chat/index 后）：新建/切换/删除 + 相对时间 + 当前会话高亮 + 空态；仅登录时 onShow 拉 server 列表合并（`syncSessionsFromServer`） |
 
@@ -392,7 +393,7 @@ import Card from '@/shared/components/Card.vue'
 | `news.ts` | 新闻资讯 | `/api/news/*` |
 | `portfolio.ts` | 持仓管理 | `/api/portfolio/*` |
 | `prediction.ts` | 历史预测跟踪（B2.1：列表+统计/详情） | `/api/predictions`、`/api/predictions/:id` |
-| `review.ts` | **review 新旧链回放对照（G13）**：`reviewRerunApi.list(limit)` / `getByDate(date)`；类型 `ReviewRerunItem`/`ReviewRerunArm`；只读 `review_rerun`，不读/不覆盖当日 review | `/api/agent/review-rerun[/:date]` |
+| `review.ts` | **review 新旧链回放对照（G13）**：`reviewRerunApi.list(limit)` / `getByDate(date)`；类型 `ReviewRerunItem`/`ReviewRerunArm`；只读 `review_rerun`，不读/不覆盖当日 review。**研判详情（任务 7，2026-12-19）**：`reviewReportApi.getByDate(date)` → `GET /agent/report/review/:date`（解包返回 `ReviewReportRow \| null`；无数据/「报告未生成」返回 null，网络异常抛出）；类型 `ReviewReportRow`/`FiveQuestionsPayload`/`FiveQuestionView`/`TransmissionDepthView`/`PricingThreeView`/`FiveQuestionConflict`/`RefutationResultView`/`RefutationCoverage`/`FiveQuestionSource` 等 | `/api/agent/report/review/:date`；`/api/agent/review-rerun[/:date]` |
 | `push.ts` | 推送 | `/api/push/*` |
 | `stock.ts` | 股票行情 | `/api/cn/stock-quote/*` |
 | `stockTrace.ts` | 自选股尾盘价格异动归因（stocktrace 完整链路）；`StockTraceEvent.primary_cause`（`string \| null`）为 LLM 生成的 ≤20 字简短主因短语，列表/卡片展示"主因：xxx"用，无归因结果为 `null` | `/api/cn/favorites/movements*` |

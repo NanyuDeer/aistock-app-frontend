@@ -125,6 +125,13 @@ export default defineConfig({
       'src/modules/user/pages/profile.spec.ts',
       // G13：交易复盘新旧链对照页的状态/主因/现象文案映射
       'src/pages-sub-app/review/display.spec.ts',
+      // 任务 7：研判详情页（五问展示 FB-1~FB-8 + 反对意见）
+      'src/shared/api/modules/review.spec.ts',
+      'src/pages-sub-app/review/judgmentDisplay.spec.ts',
+      'src/pages-sub-app/review/components/FiveQuestionsPanel.mount.spec.ts',
+      'src/pages-sub-app/review/components/JudgmentRefutationBlock.mount.spec.ts',
+      'src/pages-sub-app/review/judgment.mount.spec.ts',
+      'src/pages-sub-app/review/index.entry.spec.ts',
     ],
   },
 })

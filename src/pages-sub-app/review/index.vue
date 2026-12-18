@@ -63,6 +63,12 @@
         </view>
 
         <text v-if="item.note" class="rr-note">{{ item.note }}</text>
+
+        <view class="rr-card__foot">
+          <view class="rr-detail-btn" @tap="goJudgment(item.date)">
+            <text class="rr-detail-btn__text">查看研判详情</text>
+          </view>
+        </view>
       </view>
     </view>
   </SubPageCard2>
@@ -96,6 +102,10 @@ async function load() {
 }
 
 onMounted(load)
+
+function goJudgment(date: string) {
+  uni.navigateTo({ url: '/pages-sub-app/review/judgment?date=' + encodeURIComponent(date) })
+}
 </script>
 
 <style lang="scss" scoped>
@@ -216,5 +226,25 @@ onMounted(load)
   margin-top: 16rpx;
   font-size: $font-size-xs;
   color: $ink-faint;
+}
+
+.rr-card__foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16rpx;
+}
+
+.rr-detail-btn {
+  padding: 8rpx 20rpx;
+  background: $primary-50;
+  border: 1rpx solid $primary-200;
+  border-radius: $r-xs;
+}
+
+.rr-detail-btn__text {
+  font-size: $font-size-base;
+  font-weight: 600;
+  color: $primary;
+  line-height: $lh-base;
 }
 </style>
