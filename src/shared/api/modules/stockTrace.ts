@@ -103,7 +103,25 @@ export interface StockTraceArtifactContent {
   evidence_index?: TraceEvidence[]
 }
 
+export type ReviewVerdict = 'overturned' | 'weakened' | 'upheld' | 'inconclusive'
+export interface StockReview {
+  run_id: string
+  created_at: string
+  report: null | {
+    overall_verdict: ReviewVerdict
+    overall_reason: string
+    evidence_ids: string[]
+    coverage: { admitted: number; total: number; start: string | null; end: string | null; cutoff: string }
+    evidence: Array<{ source_id: string; title: string; content: string; captured_at: string; occurred_at: string }>
+    claim_refutations: Array<{
+      claim_id: string; statement: string; reason: string; alternative: string | null
+      verdict: 'overturned' | 'weakened' | 'unknown'; evidence_ids: string[]
+    }>
+  }
+}
+
 export interface StockTraceAnalysisResponse {
+  refutations?: StockReview[] | null
   event_id: string
   trigger_revision: number
   processing_status: 'processing' | 'completed' | 'unavailable' | 'failed'

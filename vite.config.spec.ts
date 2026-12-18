@@ -89,9 +89,10 @@ test('公共 Brief/Briefing/Broadcast 精确代理到 Node，近似路径仍代�
   assert.equal(await request(address.port, '/api/agent/brief/morning/2026-07-25'), 'node')
   assert.equal(await request(address.port, '/api/agent/broadcast/evening/2026-07-25'), 'node')
   // 2026-12-01（19c8bc8）起 /api/agent/briefing 统一出口改由 Node app-api（briefing.v1）承接；
-  // 近似路径 /api/agent/briefings 仍走 /api/agent 兜底代理 Python。
+  // 近似路径 /api/agent/briefings 与 /api/agent/briefing-extra 仍走 /api/agent 兜底代理 Python。
   assert.equal(await request(address.port, '/api/agent/briefing/morning'), 'node')
   assert.equal(await request(address.port, '/api/agent/briefings/morning'), 'python')
+  assert.equal(await request(address.port, '/api/agent/briefing-extra/morning'), 'python')
   assert.equal(await request(address.port, '/api/agent/broadcasting/evening'), 'python')
   // 归因链 / 板块四环的**读接口都在 app-api（Node）**实现 → 必须显式前置规则；
   // 否则被 `/api/agent` 兜底转发到 agent-py（Python）恒 404：
@@ -109,6 +110,7 @@ test('公共 Brief/Briefing/Broadcast 精确代理到 Node，近似路径仍代�
   ])
   assert.deepEqual(pythonRequests, [
     { path: '/api/agent/briefings/morning' },
+    { path: '/api/agent/briefing-extra/morning' },
     { path: '/api/agent/broadcasting/evening' },
   ])
 })

@@ -1,0 +1,461 @@
+{
+  "analysis": {
+    "event_id": "mv:990001:2026-12-17:1:up",
+    "trigger_revision": 1,
+    "refutations": [
+      {
+        "run_id": "92084ba3-9b39-518b-83a3-8eff3d4099f8",
+        "created_at": "2026-12-17T02:35:45.569Z",
+        "report": {
+          "coverage": {
+            "end": "2026-12-17T02:35:00.326000Z",
+            "start": "2026-12-17T02:35:00.326000Z",
+            "total": 4,
+            "cutoff": "2026-12-17T02:35:00.326000Z",
+            "admitted": 4,
+            "excluded": {}
+          },
+          "evidence": [
+            {
+              "title": "虚构样例甲签署大额合同",
+              "content": "模拟公告：虚拟样例甲（990001）今日触发前签署销售合同，合同金额约为上年营业收入的40%，尚存在履约风险。",
+              "source_id": "cls:1",
+              "captured_at": "2026-12-17T02:35:00.326Z",
+              "occurred_at": "2026-12-17T02:35:00.326Z"
+            },
+            {
+              "title": "模拟行业信息",
+              "content": "模拟行业快讯：虚拟样例甲所在板块当日表现平稳，未发生集体拉升。",
+              "source_id": "cls:2",
+              "captured_at": "2026-12-17T02:35:00.326Z",
+              "occurred_at": "2026-12-17T02:35:00.326Z"
+            }
+          ],
+          "evidence_ids": [
+            "cls:1",
+            "cls:2"
+          ],
+          "overall_reason": "原文将主因（大额合同利好）列为仅能支撑假设而非确认，且明确声明证据为B级、存在履约风险，同时无大盘、资金面、成交量等佐证。独立发现中的证据（cls:1、cls:2）本身即为模拟/虚构样例，且cls:1明确标注\"尚存在履约风险\"，无法确认该合同实际构成利好驱动。主因依赖的核心事实（合同利好推动上涨）缺乏可确认的因果证据，整体无法判断。",
+          "overall_verdict": "inconclusive",
+          "claim_refutations": [
+            {
+              "reason": "cls:1仅说明签署合同且金额约为上年营收40%，但同时标注'尚存在履约风险'，且原文自认该证据为B级、仅能支撑假设而非确认。证据无法确认该合同实际构成推动上涨的利好，主因依赖的核心事实缺乏可确认的因果证据。",
+              "verdict": "unknown",
+              "claim_id": "d885507a-8f2c-4886-8f53-4e04a98914b2",
+              "statement": "公司签署大额销售合同（约为上年营收40%），构成基本面利好，但存在履约风险，且为B级证据，仅能支撑假设而非确认。",
+              "invalid_if": null,
+              "alternative": null,
+              "evidence_ids": [
+                "cls:1"
+              ]
+            },
+            {
+              "reason": "cls:2为模拟行业快讯，仅陈述板块当日表现平稳、未集体拉升，但该来源本身为模拟样例，且无其他独立数据佐证板块实际表现，无法确认'非板块驱动'这一判断。",
+              "verdict": "unknown",
+              "claim_id": "6dd99757-baac-47db-8dda-ffd6bdd6b052",
+              "statement": "板块当日表现平稳，未发生集体拉升，说明个股上涨并非板块联动驱动，板块层仅作背景。",
+              "invalid_if": null,
+              "alternative": null,
+              "evidence_ids": [
+                "cls:2"
+              ]
+            },
+            {
+              "reason": "原文自认仅有行情事实、无成交量或形态佐证，独立发现中亦无任何成交量、形态或行情数据证据，涨幅8%及量价突破信号无法被核实。",
+              "verdict": "unknown",
+              "claim_id": "70e11008-68ba-4586-aab4-c13243193517",
+              "statement": "涨幅8%超过7%阈值，量价突破信号存在，但仅有行情事实，无成交量或形态佐证，仅能作为弱信号。",
+              "invalid_if": null,
+              "alternative": null,
+              "evidence_ids": [
+                "cls:1",
+                "cls:2"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "processing_status": "completed",
+    "artifact": {
+      "artifactId": "09e6bb9d-d0e5-4e01-a49d-638559366326",
+      "eventId": "mv:990001:2026-12-17:1:up",
+      "snapshotId": "1a32be02-4995-4b2c-aea6-3aa8c1d82b2d",
+      "resultId": "1d7de0e0-0bd9-4e55-9a3b-4f79a7a61990",
+      "artifactVersion": 1,
+      "analysisVersion": "llm-stock-trace-v1",
+      "artifactJson": {
+        "chains": [
+          {
+            "role": "alternative",
+            "nodes": [
+              {
+                "claim": "股价存在技术面突破动能。",
+                "stage": "structural_root",
+                "nodeId": "960d62a3-a3ed-4b7b-92f4-97d18be0760d",
+                "status": "not_established",
+                "stageOrder": 1,
+                "evidenceIds": [],
+                "epistemicType": "hypothesis",
+                "counterEvidenceIds": []
+              },
+              {
+                "claim": "前收10元，现价10.80元，涨幅8%。",
+                "stage": "trigger",
+                "nodeId": "d0a5f527-ccb1-407c-a3fe-79e0ae19d8ae",
+                "status": "established",
+                "stageOrder": 2,
+                "evidenceIds": [
+                  "quote:1"
+                ],
+                "epistemicType": "fact",
+                "counterEvidenceIds": []
+              },
+              {
+                "claim": "量价突破信号可能吸引技术性买盘。",
+                "stage": "transmission",
+                "nodeId": "3b3555b9-48c9-4096-8963-ca335ea46aa8",
+                "status": "not_established",
+                "stageOrder": 3,
+                "evidenceIds": [],
+                "epistemicType": "hypothesis",
+                "counterEvidenceIds": []
+              },
+              {
+                "claim": "个股暴露于技术面交易行为。",
+                "stage": "exposure",
+                "nodeId": "ff9c3bb8-7545-43f6-9dfb-9adb794072e1",
+                "status": "not_established",
+                "stageOrder": 4,
+                "evidenceIds": [],
+                "epistemicType": "hypothesis",
+                "counterEvidenceIds": []
+              },
+              {
+                "claim": "技术性买盘推动股价上涨。",
+                "stage": "repricing",
+                "nodeId": "cf398dac-cb49-4e72-8a73-d9c8a9bb032c",
+                "status": "partial",
+                "stageOrder": 5,
+                "evidenceIds": [
+                  "quote:1"
+                ],
+                "epistemicType": "inference",
+                "counterEvidenceIds": []
+              },
+              {
+                "claim": "涨幅8%超过7%阈值，触发异动。",
+                "stage": "observable_result",
+                "nodeId": "ac1c174e-1c28-4153-8459-6829b021cf77",
+                "status": "established",
+                "stageOrder": 6,
+                "evidenceIds": [
+                  "trigger:1"
+                ],
+                "epistemicType": "fact",
+                "counterEvidenceIds": []
+              }
+            ],
+            "chainId": "b47a8432-e917-44ed-bac1-4943d1357ddd",
+            "candidateId": "70e11008-68ba-4586-aab4-c13243193517"
+          },
+          {
+            "role": "primary",
+            "nodes": [
+              {
+                "claim": "虚拟样例甲签署销售合同，合同金额约为上年营业收入的40%。",
+                "stage": "structural_root",
+                "nodeId": "3a5c4766-5724-4fc0-8f2e-c4c1ade36809",
+                "status": "established",
+                "stageOrder": 1,
+                "evidenceIds": [
+                  "cls:1"
+                ],
+                "epistemicType": "fact",
+                "counterEvidenceIds": []
+              },
+              {
+                "claim": "该合同公告在触发前披露，构成潜在利好信息。",
+                "stage": "trigger",
+                "nodeId": "951eb815-2c93-4da1-906a-115b145b5798",
+                "status": "established",
+                "stageOrder": 2,
+                "evidenceIds": [
+                  "cls:1"
+                ],
+                "epistemicType": "fact",
+                "counterEvidenceIds": []
+              },
+              {
+                "claim": "市场参与者接收到大额合同信息后，可能提升对公司未来营收的预期。",
+                "stage": "transmission",
+                "nodeId": "b992df8a-665a-4e6d-8fa2-9fd887dacc0c",
+                "status": "partial",
+                "stageOrder": 3,
+                "evidenceIds": [
+                  "cls:1"
+                ],
+                "epistemicType": "inference",
+                "counterEvidenceIds": []
+              },
+              {
+                "claim": "公司作为合同签署主体，直接暴露于该利好信息。",
+                "stage": "exposure",
+                "nodeId": "5405eb06-c701-402a-ac2e-0ea99d8f9ec2",
+                "status": "partial",
+                "stageOrder": 4,
+                "evidenceIds": [
+                  "cls:1"
+                ],
+                "epistemicType": "inference",
+                "counterEvidenceIds": []
+              },
+              {
+                "claim": "利好预期推动买盘，股价从前收10元上涨至10.80元。",
+                "stage": "repricing",
+                "nodeId": "e16d5e9a-760a-4a40-921e-8a6e7432d0f6",
+                "status": "partial",
+                "stageOrder": 5,
+                "evidenceIds": [
+                  "quote:1"
+                ],
+                "epistemicType": "inference",
+                "counterEvidenceIds": []
+              },
+              {
+                "claim": "涨幅8%超过7%阈值，触发异动。",
+                "stage": "observable_result",
+                "nodeId": "97da32cc-8b18-425f-a287-d94c1ecec26c",
+                "status": "established",
+                "stageOrder": 6,
+                "evidenceIds": [
+                  "trigger:1"
+                ],
+                "epistemicType": "fact",
+                "counterEvidenceIds": []
+              }
+            ],
+            "chainId": "cf6539f8-075a-4441-a40b-f83e45a5705e",
+            "candidateId": "d885507a-8f2c-4886-8f53-4e04a98914b2"
+          }
+        ],
+        "event_id": "mv:990001:2026-12-17:1:up",
+        "result_id": "1d7de0e0-0bd9-4e55-9a3b-4f79a7a61990",
+        "candidates": [
+          {
+            "rank": 4,
+            "layer": "capital",
+            "status": "insufficient",
+            "verdict": "无资金流向、分单结构或席位来源等增量信息，无法评估资金面。",
+            "candidateId": "97619925-f492-4922-b8ff-6504cc49ffc8",
+            "counterEvidenceIds": [],
+            "supportingEvidenceIds": []
+          },
+          {
+            "rank": 1,
+            "layer": "company",
+            "status": "supported",
+            "verdict": "公司签署大额销售合同（约为上年营收40%），构成基本面利好，但存在履约风险，且为B级证据，仅能支撑假设而非确认。",
+            "candidateId": "d885507a-8f2c-4886-8f53-4e04a98914b2",
+            "counterEvidenceIds": [],
+            "supportingEvidenceIds": [
+              "cls:1"
+            ]
+          },
+          {
+            "rank": 3,
+            "layer": "market",
+            "status": "insufficient",
+            "verdict": "上下文中无大盘指数或市场情绪相关事实，无法评估市场层面驱动。",
+            "candidateId": "741fde78-b706-4342-85c6-0e815b17ba10",
+            "counterEvidenceIds": [],
+            "supportingEvidenceIds": []
+          },
+          {
+            "rank": 2,
+            "layer": "sector",
+            "status": "weak",
+            "verdict": "板块当日表现平稳，未发生集体拉升，说明个股上涨并非板块联动驱动，板块层仅作背景。",
+            "candidateId": "6dd99757-baac-47db-8dda-ffd6bdd6b052",
+            "counterEvidenceIds": [],
+            "supportingEvidenceIds": [
+              "cls:2"
+            ]
+          },
+          {
+            "rank": 5,
+            "layer": "technical",
+            "status": "weak",
+            "verdict": "涨幅8%超过7%阈值，量价突破信号存在，但仅有行情事实，无成交量或形态佐证，仅能作为弱信号。",
+            "candidateId": "70e11008-68ba-4586-aab4-c13243193517",
+            "counterEvidenceIds": [],
+            "supportingEvidenceIds": [
+              "quote:1",
+              "trigger:1"
+            ]
+          }
+        ],
+        "confidence": {
+          "level": "medium",
+          "score": 0.55,
+          "config_version": "confidence-v1.0"
+        },
+        "snapshot_id": "1a32be02-4995-4b2c-aea6-3aa8c1d82b2d",
+        "contradictions": [
+          "板块当日表现平稳（cls:2）与个股上涨8%方向不一致，说明上涨非板块联动驱动。"
+        ],
+        "evidence_index": [
+          {
+            "kind": "news",
+            "title": "虚构样例甲签署大额合同",
+            "provider": "cls",
+            "source_id": "cls:1",
+            "captured_at": "2026-12-17T02:35:00.000Z",
+            "occurred_at": "2026-12-17T02:35:00.000Z",
+            "content_hash": "f6d2f679ed79ec6cf5ce5eca3e5438629be40c2eab3bef40b2d194af66010ec9",
+            "source_level": "B",
+            "content_excerpt": "模拟公告：虚拟样例甲（990001）今日触发前签署销售合同，合同金额约为上年营业收入的40%，尚存在履约风险。"
+          },
+          {
+            "kind": "news",
+            "title": "模拟行业信息",
+            "provider": "cls",
+            "source_id": "cls:2",
+            "captured_at": "2026-12-17T02:35:00.000Z",
+            "occurred_at": "2026-12-17T02:35:00.000Z",
+            "content_hash": "e11229dd22b1b053b55dee9eefcc6b83a69a59c619c11799257bd5d25ba4d873",
+            "source_level": "B",
+            "content_excerpt": "模拟行业快讯：虚拟样例甲所在板块当日表现平稳，未发生集体拉升。"
+          },
+          {
+            "kind": "quote_fact",
+            "title": "模拟行情",
+            "provider": "tencent_quote",
+            "source_id": "quote:1",
+            "captured_at": "2026-12-17T02:35:00.000Z",
+            "occurred_at": "2026-12-17T02:35:00.000Z",
+            "content_hash": "32a016dc2cf128e7f239ce75c06d7d4249371140e7e1d393472ad778386786c2",
+            "source_level": "A",
+            "content_excerpt": "前收10元，现价10.80元。"
+          },
+          {
+            "kind": "trigger_fact",
+            "title": "模拟触发",
+            "provider": "stock_trace_detector",
+            "source_id": "trigger:1",
+            "captured_at": "2026-12-17T02:35:00.000Z",
+            "occurred_at": "2026-12-17T02:35:00.000Z",
+            "content_hash": "05b678989c6b13661ce5f19f346fb41de9a8ba1ed355bfe2485acabdb5203440",
+            "source_level": "A",
+            "content_excerpt": "涨幅8%超过7%阈值。"
+          }
+        ],
+        "schema_version": "stock-trace-artifact-v1",
+        "primary_chain_id": "cf6539f8-075a-4441-a40b-f83e45a5705e",
+        "suggested_actions": [
+          "verify_announcement",
+          "observe",
+          "read_evidence"
+        ],
+        "attribution_status": "hypothesis",
+        "alternative_chain_id": "b47a8432-e917-44ed-bac1-4943d1357ddd",
+        "missing_capabilities": [],
+        "unresolved_questions": [
+          "合同履约风险的具体影响未披露",
+          "无成交量数据，无法确认量价配合",
+          "无资金流向数据，无法确认买盘来源"
+        ]
+      },
+      "movementView": {
+        "status": "hypothesis",
+        "eventId": "mv:990001:2026-12-17:1:up",
+        "artifactId": "09e6bb9d-d0e5-4e01-a49d-638559366326",
+        "generatedAt": "2026-12-17T02:35:29.478Z",
+        "alternatives": [],
+        "evidenceCount": 4,
+        "schemaVersion": "movement-view-v2",
+        "artifactVersion": 1,
+        "confidenceLevel": "medium",
+        "confidenceScore": 0.55,
+        "primaryCandidate": {
+          "layer": "company",
+          "status": "supported",
+          "verdict": "公司签署大额销售合同（约为上年营收40%），构成基本面利好，但存在履约风险，且为B级证据，仅能支撑假设而非确认。",
+          "supportingEvidenceIds": [
+            "cls:1"
+          ]
+        },
+        "suggestedActions": [
+          "verify_announcement",
+          "observe",
+          "read_evidence"
+        ],
+        "unresolvedQuestions": [
+          "合同履约风险的具体影响未披露",
+          "无成交量数据，无法确认量价配合",
+          "无资金流向数据，无法确认买盘来源"
+        ]
+      },
+      "validationReport": {
+        "errors": [],
+        "status": "passed"
+      },
+      "isEffective": true,
+      "createdAt": "2026-12-17T02:35:29.479Z",
+      "expiresAt": "2027-06-15T02:35:29.479Z"
+    }
+  },
+  "detail": {
+    "event_id": "mv:990001:2026-12-17:1:up",
+    "trigger_revision": 1,
+    "symbol": "990001",
+    "stock_name": "虚拟样例甲（仅测试）",
+    "trading_date": "2026-12-17",
+    "event_type": "price",
+    "direction": "up",
+    "triggered_at": "2026-12-17T02:35:00.338Z",
+    "first_triggered_at": "2026-12-17T02:35:00.337Z",
+    "window_start_at": "2026-12-17T02:35:00.337Z",
+    "window_end_at": "2026-12-17T02:35:00.337Z",
+    "latest_price": 10.8,
+    "previous_close": 10,
+    "change_pct": 8,
+    "threshold_pct": 7,
+    "severity": "high",
+    "rule_version": "v1",
+    "read_at": null,
+    "is_limit_up": false,
+    "analysis_status": "completed",
+    "fact_status": "frozen",
+    "movement_view": {
+      "status": "hypothesis",
+      "eventId": "mv:990001:2026-12-17:1:up",
+      "artifactId": "09e6bb9d-d0e5-4e01-a49d-638559366326",
+      "generatedAt": "2026-12-17T02:35:29.478Z",
+      "alternatives": [],
+      "evidenceCount": 4,
+      "schemaVersion": "movement-view-v2",
+      "artifactVersion": 1,
+      "confidenceLevel": "medium",
+      "confidenceScore": 0.55,
+      "primaryCandidate": {
+        "layer": "company",
+        "status": "supported",
+        "verdict": "公司签署大额销售合同（约为上年营收40%），构成基本面利好，但存在履约风险，且为B级证据，仅能支撑假设而非确认。",
+        "supportingEvidenceIds": [
+          "cls:1"
+        ]
+      },
+      "suggestedActions": [
+        "verify_announcement",
+        "observe",
+        "read_evidence"
+      ],
+      "unresolvedQuestions": [
+        "合同履约风险的具体影响未披露",
+        "无成交量数据，无法确认量价配合",
+        "无资金流向数据，无法确认买盘来源"
+      ]
+    }
+  }
+}

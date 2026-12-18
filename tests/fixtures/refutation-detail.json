@@ -1,0 +1,147 @@
+{
+  "analysis": {
+    "event_id": "mv:000001:2026-12-17:1:up",
+    "trigger_revision": 1,
+    "refutations": [
+      {
+        "run_id": "9b051dbe-8d38-5c7b-8523-76d0b976fe93",
+        "created_at": "2026-12-17T02:19:01.480Z",
+        "report": {
+          "coverage": {
+            "end": "2026-12-17T02:18:56.640000Z",
+            "start": "2026-12-17T02:18:56.640000Z",
+            "total": 1,
+            "cutoff": "2026-12-17T02:18:56.640000Z",
+            "admitted": 1,
+            "excluded": {}
+          },
+          "evidence": [
+            {
+              "title": "公司澄清公告",
+              "content": "项目仅签署意向书，未签署正式合同。",
+              "source_id": "cls:1",
+              "captured_at": "2026-12-17T02:18:56.640Z",
+              "occurred_at": "2026-12-17T02:18:56.640Z"
+            }
+          ],
+          "evidence_ids": [
+            "cls:1"
+          ],
+          "overall_reason": "公司公告明确否认已签约。",
+          "overall_verdict": "overturned",
+          "claim_refutations": [
+            {
+              "reason": "意向书尚未转为正式合同。",
+              "verdict": "overturned",
+              "claim_id": "d9684933-779c-4a46-8182-23c02ee499b6",
+              "statement": "订单落地推动股价上涨",
+              "invalid_if": null,
+              "alternative": "板块联动",
+              "evidence_ids": [
+                "cls:1"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "run_id": "3dab4250-f65a-5e73-8323-19f5de50e21c",
+        "created_at": "2026-12-17T02:19:01.461Z",
+        "report": {
+          "coverage": {
+            "end": "2026-12-17T02:18:56.640000Z",
+            "start": "2026-12-17T02:18:56.640000Z",
+            "total": 1,
+            "cutoff": "2026-12-17T02:18:56.640000Z",
+            "admitted": 1,
+            "excluded": {}
+          },
+          "evidence": [
+            {
+              "title": "公司澄清公告",
+              "content": "项目仅签署意向书，未签署正式合同。",
+              "source_id": "cls:1",
+              "captured_at": "2026-12-17T02:18:56.640Z",
+              "occurred_at": "2026-12-17T02:18:56.640Z"
+            }
+          ],
+          "evidence_ids": [
+            "cls:1"
+          ],
+          "overall_reason": "公司公告明确否认已签约。",
+          "overall_verdict": "overturned",
+          "claim_refutations": [
+            {
+              "reason": "意向书尚未转为正式合同。",
+              "verdict": "overturned",
+              "claim_id": "d9684933-779c-4a46-8182-23c02ee499b6",
+              "statement": "订单落地推动股价上涨",
+              "invalid_if": null,
+              "alternative": "板块联动",
+              "evidence_ids": [
+                "cls:1"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "processing_status": "completed",
+    "artifact": {
+      "artifactId": "db44d64c-4591-4206-97dc-6eda9c5bb04b",
+      "eventId": "mv:000001:2026-12-17:1:up",
+      "snapshotId": "1d0f33f5-72c2-4c20-a1e8-68a977d97946",
+      "resultId": "633ef4be-5801-4a7d-9086-e61a7af9b7d8",
+      "artifactVersion": 1,
+      "analysisVersion": "v1",
+      "artifactJson": {
+        "chains": [
+          {
+            "chainId": "dca8cbce-5719-43ae-84c7-3c7f2cd556e5",
+            "candidateId": "d9684933-779c-4a46-8182-23c02ee499b6"
+          }
+        ],
+        "eventId": "mv:000001:2026-12-17:1:up",
+        "resultId": "633ef4be-5801-4a7d-9086-e61a7af9b7d8",
+        "candidates": [
+          {
+            "verdict": "订单落地推动股价上涨",
+            "candidateId": "d9684933-779c-4a46-8182-23c02ee499b6"
+          }
+        ],
+        "snapshotId": "1d0f33f5-72c2-4c20-a1e8-68a977d97946",
+        "primaryChainId": "dca8cbce-5719-43ae-84c7-3c7f2cd556e5",
+        "primary_chain_id": "dca8cbce-5719-43ae-84c7-3c7f2cd556e5"
+      },
+      "movementView": {},
+      "validationReport": {},
+      "isEffective": true,
+      "createdAt": "2026-12-17T02:18:56.663Z",
+      "expiresAt": "2026-12-18T02:18:56.663Z"
+    }
+  },
+  "detail": {
+    "event_id": "mv:000001:2026-12-17:1:up",
+    "trigger_revision": 1,
+    "symbol": "000001",
+    "stock_name": "示例股份",
+    "trading_date": "2026-12-17",
+    "event_type": "price",
+    "direction": "up",
+    "triggered_at": "2026-12-17T02:18:56.657Z",
+    "first_triggered_at": "2026-12-17T02:18:56.656Z",
+    "window_start_at": "2026-12-17T02:18:56.656Z",
+    "window_end_at": "2026-12-17T02:18:56.656Z",
+    "latest_price": 10.8,
+    "previous_close": 10,
+    "change_pct": 8,
+    "threshold_pct": 7,
+    "severity": "high",
+    "rule_version": "v1",
+    "read_at": null,
+    "is_limit_up": false,
+    "analysis_status": "completed",
+    "fact_status": "frozen",
+    "movement_view": {}
+  }
+}
