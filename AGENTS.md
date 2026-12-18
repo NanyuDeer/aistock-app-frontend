@@ -397,6 +397,7 @@ import Card from '@/shared/components/Card.vue'
 | `stock.ts` | 股票行情 | `/api/cn/stock-quote/*` |
 | `stockTrace.ts` | 自选股尾盘价格异动归因（stocktrace 完整链路）；`StockTraceEvent.primary_cause`（`string \| null`）为 LLM 生成的 ≤20 字简短主因短语，列表/卡片展示"主因：xxx"用，无归因结果为 `null` | `/api/cn/favorites/movements*` |
 | `valuation.ts` | 估值分析 | `/api/valuation/*` |
+| `macro.ts` | 节奏大师宏观预期，历史日指定上海日末 cutoff | `GET /api/macro/expectations` |
 
 ### 6.3 WebSocket
 

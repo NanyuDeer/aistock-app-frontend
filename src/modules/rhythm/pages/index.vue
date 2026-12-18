@@ -4,6 +4,7 @@
       <!-- 顶部可折叠双模式日历面板（仓位/事件；折叠=近 7 日紧凑条、展开=60 日周网格） -->
       <RhythmCalendarPanel :target-date="targetDate" @pick="onPanelPick" />
 
+      <MacroExpectations :date="requestedDate" :refresh="macroRefresh" />
       <view class="fallback" v-if="pendingHint">{{ pendingHint }}</view>
       <view class="insight-wrap" v-if="insightCard">
         <InsightCard
@@ -39,6 +40,7 @@ import { onLoad, onShow } from '@dcloudio/uni-app'
 import { EmptyState, InsightCard } from '@/shared/components'
 import SubPageCard2 from '@/shared/components/SubPageCard2.vue'
 import { shanghaiDateString } from '@/shared/utils/tradingTime'
+import MacroExpectations from '../components/MacroExpectations.vue'
 import RhythmCard from '../components/RhythmCard.vue'
 import RhythmCalendarPanel from '../components/RhythmCalendarPanel.vue'
 import { RHYTHM_DELTA_UI, toRhythmInsight } from '../utils/rhythmInsight'
@@ -58,6 +60,7 @@ const isFallback = ref(false)
 
 /** 用户面板点选的原始日期（提示行用；回退后与 targetDate 分离，spec §4.3） */
 const requestedDate = ref('')
+const macroRefresh = ref(0)
 
 const SLOT_LABEL: Record<string, string> = { after_close: '收盘后', morning: '盘前', midday: '午间', tail: '尾盘' }
 function slotLabel(s: string) { return SLOT_LABEL[s] ?? s }
@@ -124,12 +127,13 @@ onLoad(async (options) => {
 // v3：onShow 重拉数据（16:05 后回前台自动切新收盘基准）；onLoad 紧随的首个 onShow 跳过防双拉
 onShow(() => {
   if (!initialized) return
+  macroRefresh.value++
   if (targetDate.value) void loadVersions(targetDate.value)
 })
 
 /** 面板点格切日：记录原始点击日期（requestedDate 供提示行），重拉该日版本 */
 async function onPanelPick(date: string) {
-  if (date === targetDate.value) return
+  if (date === requestedDate.value && date === targetDate.value) return
   requestedDate.value = date
   targetDate.value = date
   isFallback.value = false // 用户新一轮点选先清残留提示；该日无数据时回退链重新置位（态 2 可达）
