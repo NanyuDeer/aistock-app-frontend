@@ -462,6 +462,14 @@
           }
         },
         {
+          "path": "review/judgment",
+          "style": {
+            "navigationBarTitleText": "研判详情",
+            "disableScroll": true,
+            "app-plus": { "bounce": "none", "animationType": "slide-in-right", "animationDuration": 250 }
+          }
+        },
+        {
           "path": "webview/index",
           "style": {
             "navigationBarTitleText": "网页",

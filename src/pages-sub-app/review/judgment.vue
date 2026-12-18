@@ -1,0 +1,272 @@
+<template>
+  <SubPageCard2 title="研判详情" no-chat-bar>
+    <view class="jd-page">
+      <view v-if="loading" class="jd-state">
+        <LoadingState text="加载研判" />
+      </view>
+
+      <view v-else-if="error" class="jd-state">
+        <EmptyState title="研判暂时不可用" :description="error" icon="cloud-off-line" />
+        <Button type="ghost" @click="load">重新加载</Button>
+      </view>
+
+      <view v-else-if="!payload" class="jd-state">
+        <EmptyState title="暂无研判数据" description="该日研判暂无五问数据" />
+      </view>
+
+      <template v-else>
+        <view class="jd-head">
+          <text class="jd-head__date">{{ displayDate }}</text>
+          <text v-if="payload.judgment_id" class="jd-head__id">{{ payload.judgment_id }}</text>
+        </view>
+
+        <view v-if="crossLine" class="jd-cross">
+          <text class="jd-cross__label">跨期观察</text>
+          <text class="jd-cross__text">{{ crossLine }}</text>
+        </view>
+
+        <!-- 页面顺序：五问 → 反对意见 → 来源/血缘 -->
+        <FiveQuestionsPanel :payload="payload" />
+
+        <JudgmentRefutationBlock :payload="payload" />
+
+        <view v-if="payload.notification" class="jd-notify">
+          <text class="jd-notify__title">收盘提示</text>
+          <text class="jd-notify__text">{{ payload.notification }}</text>
+        </view>
+
+        <view class="jd-sources">
+          <text class="jd-sources__title">来源与血缘</text>
+          <text class="jd-sources__line">{{ lineage || '上游研判：无' }}</text>
+          <view v-if="sources.length" class="jd-source-list">
+            <view v-for="(source, idx) in sources" :key="source.evidence_id || idx" class="jd-source">
+              <text class="jd-source__title">{{ sourceTitle(source) }}</text>
+              <text class="jd-source__meta">{{ sourceDetailText(source) }}</text>
+            </view>
+          </view>
+          <text v-else class="jd-sources__line">来源：本日冻结快照</text>
+          <text v-if="ledgerEntries" class="jd-sources__line">证据账本：{{ ledgerEntries }} 条</text>
+        </view>
+
+        <text class="jd-disclaimer">以上内容不构成投资建议</text>
+      </template>
+    </view>
+  </SubPageCard2>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import SubPageCard2 from '@/shared/components/SubPageCard2.vue'
+import LoadingState from '@/shared/components/LoadingState.vue'
+import EmptyState from '@/shared/components/EmptyState.vue'
+import Button from '@/shared/components/Button.vue'
+import { reviewReportApi } from '@/shared/api/modules/review'
+import type { FiveQuestionsPayload } from '@/shared/api/modules/review'
+import FiveQuestionsPanel from './components/FiveQuestionsPanel.vue'
+import JudgmentRefutationBlock from './components/JudgmentRefutationBlock.vue'
+import {
+  crossPeriodText,
+  normalizeFiveQuestions,
+  parentJudgmentText,
+  sourceDetailText,
+  sourceTitle,
+} from './judgmentDisplay'
+
+const date = ref('')
+const loading = ref(true)
+const error = ref('')
+const payload = ref<FiveQuestionsPayload | null>(null)
+
+const displayDate = computed(() => payload.value?.date || date.value || '研判')
+const crossLine = computed(() => crossPeriodText(payload.value?.cross_period))
+const lineage = computed(() => parentJudgmentText(payload.value))
+const sources = computed(() => payload.value?.sources ?? [])
+const ledgerEntries = computed(() => payload.value?.evidence_ledger?.entries ?? 0)
+
+async function load(): Promise<void> {
+  if (!date.value) {
+    payload.value = null
+    error.value = ''
+    loading.value = false
+    return
+  }
+  loading.value = true
+  error.value = ''
+  try {
+    const row = await reviewReportApi.getByDate(date.value)
+    // 旧报告行只有旧字段：normalizeFiveQuestions 对缺失/非法 five_questions 返回 null → 空态
+    payload.value = normalizeFiveQuestions(row?.content?.five_questions)
+  } catch (e: unknown) {
+    const err = e as { errMsg?: string; message?: string } | null
+    error.value = err?.errMsg || err?.message || '请稍后重试'
+    payload.value = null
+  } finally {
+    loading.value = false
+  }
+}
+
+onLoad((options) => {
+  const raw = typeof options?.date === 'string' ? options.date : ''
+  let value = raw
+  try {
+    value = decodeURIComponent(raw)
+  } catch {
+    value = raw
+  }
+  date.value = value
+  void load()
+})
+</script>
+
+<style lang="scss" scoped>
+.jd-page {
+  padding: 24rpx 24rpx 48rpx;
+}
+
+.jd-state {
+  padding: 80rpx 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.jd-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 8rpx 4rpx 20rpx;
+}
+
+.jd-head__date {
+  font-size: $font-size-xl;
+  font-weight: 700;
+  color: $ink;
+  line-height: $lh-tight;
+}
+
+.jd-head__id {
+  flex-shrink: 1;
+  min-width: 0;
+  font-size: $font-size-sm;
+  color: $ink-mute;
+  line-height: $lh-base;
+  word-break: break-all;
+  text-align: right;
+}
+
+.jd-cross {
+  background: $primary-50;
+  border: 1rpx solid $primary-100;
+  border-radius: $radius-base;
+  padding: 18rpx 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.jd-cross__label {
+  display: block;
+  font-size: $font-size-sm;
+  font-weight: 600;
+  color: $primary;
+  margin-bottom: 6rpx;
+  line-height: $lh-tight;
+}
+
+.jd-cross__text {
+  display: block;
+  font-size: $font-size-base;
+  color: $ink;
+  line-height: $lh-base;
+}
+
+.jd-notify {
+  background: $bg-card;
+  border: 1rpx solid $line;
+  border-radius: $radius-base;
+  padding: 20rpx 28rpx;
+  margin-bottom: 20rpx;
+}
+
+.jd-notify__title {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: 600;
+  color: $ink;
+  margin-bottom: 10rpx;
+  line-height: $lh-base;
+}
+
+.jd-notify__text {
+  display: block;
+  font-size: $font-size-base;
+  color: $ink-soft;
+  line-height: $lh-base;
+  white-space: pre-wrap;
+}
+
+.jd-sources {
+  background: $bg-card;
+  border: 1rpx solid $line;
+  border-radius: $radius-base;
+  padding: 24rpx 28rpx;
+  margin-bottom: 20rpx;
+}
+
+.jd-sources__title {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: 600;
+  color: $ink;
+  margin-bottom: 12rpx;
+  line-height: $lh-base;
+}
+
+.jd-sources__line {
+  display: block;
+  font-size: $font-size-base;
+  color: $ink-soft;
+  line-height: $lh-base;
+  margin-bottom: 8rpx;
+}
+
+.jd-source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.jd-source {
+  padding: 14rpx 16rpx;
+  background: $bg-soft;
+  border: 1rpx solid $line;
+  border-radius: $r-xs;
+}
+
+.jd-source__title {
+  display: block;
+  font-size: $font-size-base;
+  font-weight: 600;
+  color: $ink;
+  line-height: $lh-base;
+}
+
+.jd-source__meta {
+  display: block;
+  margin-top: 4rpx;
+  font-size: $font-size-sm;
+  color: $ink-mute;
+  line-height: $lh-base;
+}
+
+.jd-disclaimer {
+  display: block;
+  padding: 16rpx 0 8rpx;
+  text-align: center;
+  font-size: $font-size-base;
+  color: $ink-mute;
+  line-height: $lh-base;
+}
+</style>
