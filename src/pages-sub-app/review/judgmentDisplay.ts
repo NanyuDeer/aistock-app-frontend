@@ -182,8 +182,13 @@ export function transmissionChain(item: FiveQuestionView): string[] {
 
 /* ===================== Q4 精确百分比拦截（FB-6） ===================== */
 
-/** 与后端 V19 同口径：已反映/反映了/已定价/定价/priced in + 近距离百分比 */
-const PRICING_PERCENT_RE = /(?:已反映|反映了?|已定价|定价|priced?\s*in)[^。；;\n]{0,8}\d+(?:\.\d+)?\s*%/i
+/**
+ * 与后端 V19 同口径（2026-12-19 扩展关键词）：
+ * 已计入/计入/包含/已含/已反映/反映了?/已定价/定价/price(?:d)?\s*in + 近距离百分比。
+ * 只命中「定价表述 + 近距离百分比」，不误伤 bp / 纯事实百分比。
+ */
+const PRICING_PERCENT_RE =
+  /(?:已计入|计入|包含|已含|已反映|反映了?|已定价|定价|price(?:d)?\s*in)[^。；;\n]{0,8}\d+(?:\.\d+)?\s*%/i
 
 export const PRICING_BLOCKED_TEXT = '涉及精确占比的表述已被拦截'
 

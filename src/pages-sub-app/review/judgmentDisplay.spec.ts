@@ -320,12 +320,19 @@ describe('FB-6 精确百分比检测与拦截', () => {
     expect(containsPrecisePricingPercentage('定价 80%')).toBe(true)
     expect(containsPrecisePricingPercentage('priced in 70%')).toBe(true)
     expect(containsPrecisePricingPercentage('Priced in 70%')).toBe(true)
+    // 与后端 V19 扩展关键词口径一致：已计入/计入/包含/已含
+    expect(containsPrecisePricingPercentage('价格已计入 65% 的降息预期')).toBe(true)
+    expect(containsPrecisePricingPercentage('包含 65%')).toBe(true)
+    expect(containsPrecisePricingPercentage('已含 55%')).toBe(true)
   })
 
   it('未命中的正常表述/空值不误拦', () => {
     expect(containsPrecisePricingPercentage('降息 25bp 的基准情形')).toBe(false)
     expect(containsPrecisePricingPercentage('点阵图显示明年少于 2 次降息')).toBe(false)
     expect(containsPrecisePricingPercentage('短期不宜过度解读，涨幅 3% 属于正常波动')).toBe(false)
+    // 不误伤 bp / 纯事实百分比
+    expect(containsPrecisePricingPercentage('降息25bp')).toBe(false)
+    expect(containsPrecisePricingPercentage('沪深300 -7.05%')).toBe(false)
     expect(containsPrecisePricingPercentage('')).toBe(false)
     expect(containsPrecisePricingPercentage(null)).toBe(false)
     expect(containsPrecisePricingPercentage(undefined)).toBe(false)
