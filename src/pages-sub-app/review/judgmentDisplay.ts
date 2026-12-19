@@ -630,15 +630,27 @@ const CONCLUSION_WORD_LABELS: Record<string, string> = {
   weakened: '被削弱',
 }
 
+/** 跨期观察 reason 里 driver_type 英文枚举 → 中文（_TRACE_CATEGORY_TO_DRIVER 口径） */
+const DRIVER_TYPE_LABELS: Record<string, string> = {
+  policy_macro: '政策/宏观',
+  trend_fundamental: '产业趋势/基本面',
+  sector_rotation: '资金主线/风格轮动',
+  transient_market: '市场短期波动/情绪',
+}
+
 /**
- * 冲突/反证自由文本里的机器词中文化：
+ * 冲突/反证/跨期自由文本里的机器词中文化：
  * - 候选类别 id → 中文；
+ * - driver_type（transient_market/sector_rotation/...）→ 中文；
  * - 结论词 upheld/inconclusive/overturned/weakened → 成立/无法判断/被推翻/被削弱（大小写不敏感、按词边界，兼容中文紧邻）。
  */
 export function humanizeMachineText(text: string | null | undefined): string {
   if (typeof text !== 'string' || !text) return ''
   let out = text
   for (const [code, label] of Object.entries(CANDIDATE_CATEGORY_LABELS)) {
+    if (out.includes(code)) out = out.split(code).join(label)
+  }
+  for (const [code, label] of Object.entries(DRIVER_TYPE_LABELS)) {
     if (out.includes(code)) out = out.split(code).join(label)
   }
   out = out.replace(/\b(upheld|inconclusive|overturned|weakened)\b/gi, (match) => {
@@ -903,7 +915,7 @@ export function crossPeriodLabel(label: string | null | undefined): string {
 export function crossPeriodText(cross: CrossPeriodView | null | undefined): string {
   if (!cross) return ''
   const parts: string[] = [crossPeriodLabel(cross.label)]
-  if (cross.reason) parts.push(cross.reason)
+  if (cross.reason) parts.push(humanizeMachineText(cross.reason))
   else if (cross.window) parts.push(`近 ${cross.window} 个交易日`)
   if (cross.missing_dates?.length) parts.push(`缺失 ${cross.missing_dates.join('、')}`)
   return parts.join(' · ')
