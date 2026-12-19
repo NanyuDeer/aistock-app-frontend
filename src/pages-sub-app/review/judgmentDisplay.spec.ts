@@ -8,6 +8,7 @@ import {
   QUESTION_TITLES,
   claimRefutationLabel,
   claimRefutationTone,
+  conclusionSummary,
   conflictPartiesText,
   conflictText,
   containsPrecisePricingPercentage,
@@ -692,5 +693,212 @@ describe('展示层去重（原始 claims 不改）', () => {
       transmission_depth: { depth: 'fact', self_assessed: false, chain: ['单环线索'] },
     }
     expect(displayClaims(singleChain).map((c) => c.claim_id)).toEqual(['keep_trans'])
+  })
+})
+
+describe('attribution 归一化与研判结论 conclusionSummary', () => {
+  it('normalizeFiveQuestions 容错解析 attribution：缺失/非对象→undefined，字段类型校验 string/null', () => {
+    expect(normalizeFiveQuestions({ schema_version: 'five_questions.v1', questions_view: [] })!.attribution).toBeUndefined()
+    for (const bad of ['oops', 42, [], null, true]) {
+      const normalized = normalizeFiveQuestions({
+        schema_version: 'five_questions.v1',
+        attribution: bad,
+        questions_view: [],
+      })
+      expect(normalized!.attribution).toBeUndefined()
+    }
+    const normalized = normalizeFiveQuestions({
+      schema_version: 'five_questions.v1',
+      attribution: {
+        status: ' hypothesis ',
+        confidence: 42,
+        primary_chain_id: 'market_positioning_liquidity',
+        alternative_chain_id: null,
+        primary_verdict: '  资金面主导  ',
+        junk_field: 'ignored',
+      },
+      questions_view: [],
+    })
+    expect(normalized!.attribution).toEqual({
+      status: 'hypothesis',
+      primary_chain_id: 'market_positioning_liquidity',
+      alternative_chain_id: null,
+      primary_verdict: '资金面主导',
+    })
+    // 字段类型全非法时不产出空壳 attribution
+    expect(
+      normalizeFiveQuestions({
+        schema_version: 'five_questions.v1',
+        attribution: { status: 1, confidence: null, primary_chain_id: 2, primary_verdict: [] },
+        questions_view: [],
+      })!.attribution,
+    ).toBeUndefined()
+  })
+
+  it('confirmed + primary：状态/主因/置信度/验证日/结论正文齐全且无裸 id', () => {
+    const normalized = normalizeFiveQuestions(
+      makeFiveQuestionsPayload({
+        attribution: {
+          status: 'confirmed',
+          confidence: 'high',
+          primary_chain_id: 'market_positioning_liquidity',
+          alternative_chain_id: null,
+          primary_verdict: '资金面主导',
+        },
+        judgment: {
+          judgment_id: 'review:2026-12-17',
+          thesis: '  资金面改善推动指数放量上行  ',
+          attribution_status: 'confirmed',
+          verify_at: '2026-12-22',
+          market_move: { confidence: 'high' },
+        },
+      }),
+    )!
+    const summary = conclusionSummary(normalized)
+    expect(summary.visible).toBe(true)
+    expect(summary.thesis).toBe('资金面改善推动指数放量上行')
+    expect(summary.statusLabel).toBe('已确认')
+    expect(summary.statusTone).toBe('confirmed')
+    expect(summary.primaryLine).toBe('主因：市场定位与资金面')
+    expect(summary.confidenceLabel).toBe('高')
+    expect(summary.verifyAtLabel).toBe('2026-12-22')
+    expect(summary.hypothesisNote).toBe('')
+    const rendered = `${summary.thesis}${summary.statusLabel}${summary.primaryLine}${summary.confidenceLabel}`
+    expect(rendered).not.toContain('market_positioning_liquidity')
+  })
+
+  it('hypothesis + alternative：主因待确认、置信度回退 market_move、ISO 验证日只留日期、thesis 回退 primary_verdict', () => {
+    const normalized = normalizeFiveQuestions(
+      makeFiveQuestionsPayload({
+        attribution: {
+          status: 'hypothesis',
+          primary_chain_id: null,
+          alternative_chain_id: 'industry_technology_supply',
+          primary_verdict: '也可能是产业供给端驱动',
+        },
+        judgment: {
+          judgment_id: 'review:2026-12-17',
+          verify_at: '2026-12-22T01:00:00+08:00',
+          market_move: { confidence: 'medium' },
+        },
+      }),
+    )!
+    const summary = conclusionSummary(normalized)
+    expect(summary.visible).toBe(true)
+    expect(summary.thesis).toBe('也可能是产业供给端驱动')
+    expect(summary.statusLabel).toBe('假设（待确认）')
+    expect(summary.statusTone).toBe('hypothesis')
+    expect(summary.primaryLine).toBe('备选主因：产业与技术供给（主因待确认）')
+    expect(summary.confidenceLabel).toBe('中')
+    expect(summary.verifyAtLabel).toBe('2026-12-22')
+    expect(summary.verifyAtLabel).not.toContain('T')
+    expect(summary.hypothesisNote).toBe('当前为假设级结论，尚待验证')
+    const rendered = `${summary.thesis}${summary.primaryLine}`
+    expect(rendered).not.toContain('industry_technology_supply')
+  })
+
+  it('hypothesis 无 primary/alternative：显示主因未确认，仍可展示状态与置信度', () => {
+    const normalized = normalizeFiveQuestions(
+      makeFiveQuestionsPayload({
+        attribution: { status: 'hypothesis', confidence: 'low' },
+        judgment: { judgment_id: 'review:2026-12-17' },
+      }),
+    )!
+    const summary = conclusionSummary(normalized)
+    expect(summary.visible).toBe(true)
+    expect(summary.statusLabel).toBe('假设（待确认）')
+    expect(summary.statusTone).toBe('hypothesis')
+    expect(summary.primaryLine).toBe('主因：未确认')
+    expect(summary.confidenceLabel).toBe('低')
+    expect(summary.verifyAtLabel).toBe('')
+    expect(summary.thesis).toBe('')
+    expect(summary.hypothesisNote).toBe('当前为假设级结论，尚待验证')
+  })
+
+  it('not_applicable / insufficient 状态文案与语义色', () => {
+    const notApplicable = conclusionSummary(
+      normalizeFiveQuestions(
+        makeFiveQuestionsPayload({
+          attribution: { status: 'not_applicable', primary_chain_id: 'domestic_macro_policy' },
+          judgment: {},
+        }),
+      ),
+    )
+    expect(notApplicable.statusLabel).toBe('不适用')
+    expect(notApplicable.statusTone).toBe('neutral')
+    expect(notApplicable.primaryLine).toBe('未检测到显著市场现象')
+
+    const insufficient = conclusionSummary(
+      normalizeFiveQuestions(
+        makeFiveQuestionsPayload({ attribution: { status: 'insufficient' }, judgment: {} }),
+      ),
+    )
+    expect(insufficient.statusLabel).toBe('证据不足')
+    expect(insufficient.statusTone).toBe('insufficient')
+    expect(insufficient.primaryLine).toBe('主因：未确认')
+  })
+
+  it('旧 payload 无 attribution 且 judgment 为空：结论块不可见；仅 judgment_id 的旧数据也不可见', () => {
+    const trulyEmpty = conclusionSummary(
+      normalizeFiveQuestions({ schema_version: 'five_questions.v1', date: '2026-12-17', judgment: {}, questions_view: [] }),
+    )
+    expect(trulyEmpty.visible).toBe(false)
+    expect(trulyEmpty.statusLabel).toBe('未知')
+    expect(trulyEmpty.statusTone).toBe('neutral')
+    expect(trulyEmpty.primaryLine).toBe('主因：未确认')
+    expect(trulyEmpty.confidenceLabel).toBe('')
+    expect(trulyEmpty.verifyAtLabel).toBe('')
+
+    const onlyId = conclusionSummary(
+      normalizeFiveQuestions(
+        makeFiveQuestionsPayload({ attribution: undefined, judgment: { judgment_id: 'review:2026-12-17' } }),
+      ),
+    )
+    expect(onlyId.visible).toBe(false)
+    expect(conclusionSummary(null).visible).toBe(false)
+  })
+
+  it('attribution 缺失但 judgment 有结论字段时仍展示（回退 judgment.attribution_status / market_move / verify_at）', () => {
+    const normalized = normalizeFiveQuestions(
+      makeFiveQuestionsPayload({
+        attribution: undefined,
+        judgment: {
+          thesis: '旧报告正文结论',
+          attribution_status: 'confirmed',
+          verify_at: '2026-12-22',
+          market_move: { confidence: 'high' },
+        },
+      }),
+    )!
+    expect(normalized.attribution).toBeUndefined()
+    const summary = conclusionSummary(normalized)
+    expect(summary.visible).toBe(true)
+    expect(summary.thesis).toBe('旧报告正文结论')
+    expect(summary.statusLabel).toBe('已确认')
+    expect(summary.statusTone).toBe('confirmed')
+    expect(summary.primaryLine).toBe('主因：未确认')
+    expect(summary.confidenceLabel).toBe('高')
+    expect(summary.verifyAtLabel).toBe('2026-12-22')
+  })
+
+  it('未知状态/主因 id/置信度不裸露机器码', () => {
+    const summary = conclusionSummary(
+      normalizeFiveQuestions(
+        makeFiveQuestionsPayload({
+          attribution: {
+            status: 'mystery_status',
+            primary_chain_id: 'custom_flow_chain',
+            confidence: 'extreme',
+          },
+          judgment: {},
+        }),
+      ),
+    )
+    expect(summary.visible).toBe(true)
+    expect(summary.statusLabel).toBe('未知')
+    expect(summary.statusTone).toBe('neutral')
+    expect(summary.primaryLine).toBe('主因：custom flow chain')
+    expect(summary.primaryLine).not.toContain('_')
+    expect(summary.confidenceLabel).toBe('')
   })
 })

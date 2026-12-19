@@ -192,6 +192,15 @@ export interface EvidenceLedgerSummary {
   [key: string]: unknown
 }
 
+/** 报告权威结论摘要（后增加性字段：统一主因/置信度/状态，旧报告可能缺失） */
+export interface FiveQuestionsAttribution {
+  status?: string
+  confidence?: string
+  primary_chain_id?: string | null
+  alternative_chain_id?: string | null
+  primary_verdict?: string
+}
+
 /** 研判五问完整载荷（content.five_questions） */
 export interface FiveQuestionsPayload {
   schema_version?: string
@@ -199,6 +208,7 @@ export interface FiveQuestionsPayload {
   judgment_id?: string
   parent_judgment_ids?: string[]
   judgment?: Record<string, unknown>
+  attribution?: FiveQuestionsAttribution
   claims?: Array<Record<string, unknown>>
   questions_view?: FiveQuestionView[]
   conflicts?: FiveQuestionConflict[]

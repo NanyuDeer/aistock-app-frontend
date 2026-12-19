@@ -91,6 +91,8 @@ describe('judgment.vue 研判详情页', () => {
     expect(wrapper.text()).toContain('反对意见')
     expect(wrapper.text()).toContain('被削弱')
     expect(wrapper.find('.jd-sources').exists()).toBe(true)
+    // 旧 payload 无 attribution/judgment 结论字段：不渲染研判结论块
+    expect(wrapper.find('.jd-conclusion').exists()).toBe(false)
     // 表头只显示日期，不裸露原始 judgment_id
     expect(wrapper.find('.jd-head').text()).toBe('2026-12-17')
     expect(wrapper.find('.jd-head__id').exists()).toBe(false)
@@ -163,6 +165,104 @@ describe('judgment.vue 研判详情页', () => {
     const sourcesBlock = wrapper.find('.jd-sources')
     expect(sourcesBlock.text()).toContain('来源：本日冻结快照')
     expect(sourcesBlock.find('.jd-sources__toggle').exists()).toBe(false)
+  })
+
+  it('有 attribution 时顶部渲染「研判结论」：标题/状态/正文/主因中文/置信度/验证日，位于五问之前', async () => {
+    const payload = makeFiveQuestionsPayload({
+      attribution: {
+        status: 'confirmed',
+        confidence: 'high',
+        primary_chain_id: 'market_positioning_liquidity',
+        alternative_chain_id: null,
+        primary_verdict: '资金面主导',
+      },
+      judgment: {
+        judgment_id: 'review:2026-12-17',
+        thesis: '资金面改善推动指数放量上行',
+        attribution_status: 'confirmed',
+        verify_at: '2026-12-22',
+        market_move: { confidence: 'high' },
+      },
+    })
+    reviewReportApiMock.getByDate.mockResolvedValue({
+      report_type: 'review',
+      report_date: '2026-12-17',
+      content: { five_questions: payload },
+    })
+    const wrapper = mount(judgment)
+    await flushPromises()
+    const card = wrapper.find('.jd-conclusion')
+    expect(card.exists()).toBe(true)
+    expect(card.find('.jd-conclusion__title').text()).toBe('研判结论')
+    expect(card.find('.jd-conclusion__tag').text()).toBe('已确认')
+    expect(card.find('.jd-conclusion__tag').classes()).toContain('jd-conclusion__tag--confirmed')
+    expect(card.find('.jd-conclusion__thesis').text()).toBe('资金面改善推动指数放量上行')
+    const meta = card.find('.jd-conclusion__meta').text()
+    expect(meta).toContain('主因：市场定位与资金面')
+    expect(meta).toContain('置信度：高')
+    expect(meta).toContain('验证日：2026-12-22')
+    expect(card.find('.jd-conclusion__note').exists()).toBe(false)
+    expect(card.text()).not.toContain('market_positioning_liquidity')
+    expect(card.text()).not.toMatch(/[✓✔]/)
+    // 顺序：表头（日期/错配）之后、五问之前
+    const head = wrapper.find('.jd-head')
+    const fqp = wrapper.find('.fqp')
+    expect(head.element.compareDocumentPosition(card.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(card.element.compareDocumentPosition(fqp.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // 原有页面模块仍完整
+    expect(wrapper.findAll('.fqp-card')).toHaveLength(5)
+    expect(wrapper.find('.jd-sources').exists()).toBe(true)
+  })
+
+  it('假设级结论：备选主因 + 置信度回退 + ISO 验证日只显示日期 + 待验证提示', async () => {
+    const payload = makeFiveQuestionsPayload({
+      attribution: {
+        status: 'hypothesis',
+        primary_chain_id: null,
+        alternative_chain_id: 'industry_technology_supply',
+        primary_verdict: '也可能是产业供给端驱动',
+      },
+      judgment: {
+        judgment_id: 'review:2026-12-17',
+        verify_at: '2026-12-22T01:00:00+08:00',
+        market_move: { confidence: 'medium' },
+      },
+    })
+    reviewReportApiMock.getByDate.mockResolvedValue({
+      report_type: 'review',
+      report_date: '2026-12-17',
+      content: { five_questions: payload },
+    })
+    const wrapper = mount(judgment)
+    await flushPromises()
+    const card = wrapper.find('.jd-conclusion')
+    expect(card.exists()).toBe(true)
+    expect(card.find('.jd-conclusion__tag').text()).toBe('假设（待确认）')
+    expect(card.find('.jd-conclusion__tag').classes()).toContain('jd-conclusion__tag--hypothesis')
+    expect(card.find('.jd-conclusion__thesis').text()).toBe('也可能是产业供给端驱动')
+    const meta = card.find('.jd-conclusion__meta').text()
+    expect(meta).toContain('备选主因：产业与技术供给（主因待确认）')
+    expect(meta).toContain('置信度：中')
+    expect(meta).toContain('验证日：2026-12-22')
+    expect(meta).not.toContain('T01:00')
+    expect(meta).not.toContain('+08:00')
+    expect(card.find('.jd-conclusion__note').text()).toBe('当前为假设级结论，尚待验证')
+    expect(card.text()).not.toContain('industry_technology_supply')
+  })
+
+  it('旧 payload 无 attribution 且 judgment 为空：不渲染结论块且页面正常', async () => {
+    const payload = makeFiveQuestionsPayload({ attribution: undefined, judgment: {} })
+    reviewReportApiMock.getByDate.mockResolvedValue({
+      report_type: 'review',
+      report_date: '2026-12-17',
+      content: { five_questions: payload },
+    })
+    const wrapper = mount(judgment)
+    await flushPromises()
+    expect(wrapper.find('.jd-conclusion').exists()).toBe(false)
+    expect(wrapper.findAll('.fqp-card')).toHaveLength(5)
+    expect(wrapper.find('.jd-sources').exists()).toBe(true)
+    expect(wrapper.text()).toContain('以上内容不构成投资建议')
   })
 
   it('payload.date 与请求日期不一致时显示提示条（后端降级返回最近一份）', async () => {

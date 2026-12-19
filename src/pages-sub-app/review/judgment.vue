@@ -24,6 +24,29 @@
           <text class="jd-mismatch__text">{{ mismatchText }}</text>
         </view>
 
+        <!-- 报告权威结论：顶部先给用户最终结论/状态/主因/置信度/验证日（旧 payload 无数据时不渲染） -->
+        <view v-if="conclusion.visible" class="jd-conclusion">
+          <view class="jd-conclusion__head">
+            <text class="jd-conclusion__title">研判结论</text>
+            <view class="jd-conclusion__tag" :class="`jd-conclusion__tag--${conclusion.statusTone}`">
+              <text class="jd-conclusion__tag-text">{{ conclusion.statusLabel }}</text>
+            </view>
+          </view>
+          <text v-if="conclusion.thesis" class="jd-conclusion__thesis">{{ conclusion.thesis }}</text>
+          <view class="jd-conclusion__meta">
+            <text class="jd-conclusion__meta-item">{{ conclusion.primaryLine }}</text>
+            <text v-if="conclusion.confidenceLabel" class="jd-conclusion__meta-item">
+              置信度：{{ conclusion.confidenceLabel }}
+            </text>
+            <text v-if="conclusion.verifyAtLabel" class="jd-conclusion__meta-item">
+              验证日：{{ conclusion.verifyAtLabel }}
+            </text>
+          </view>
+          <text v-if="conclusion.hypothesisNote" class="jd-conclusion__note">
+            {{ conclusion.hypothesisNote }}
+          </text>
+        </view>
+
         <view v-if="crossLine" class="jd-cross">
           <text class="jd-cross__label">跨期观察</text>
           <text class="jd-cross__text">{{ crossLine }}</text>
@@ -76,6 +99,7 @@ import type { FiveQuestionsPayload } from '@/shared/api/modules/review'
 import FiveQuestionsPanel from './components/FiveQuestionsPanel.vue'
 import JudgmentRefutationBlock from './components/JudgmentRefutationBlock.vue'
 import {
+  conclusionSummary,
   crossPeriodText,
   humanizeNotification,
   normalizeFiveQuestions,
@@ -107,6 +131,7 @@ const mismatchText = computed(() => {
 const emptyDescription = computed(() =>
   dateInvalid.value ? '日期参数无效，无法读取研判' : '该日研判暂无五问数据',
 )
+const conclusion = computed(() => conclusionSummary(payload.value))
 const crossLine = computed(() => crossPeriodText(payload.value?.cross_period))
 const notifyText = computed(() => humanizeNotification(payload.value?.notification))
 const lineage = computed(() => parentJudgmentText(payload.value))
@@ -202,6 +227,103 @@ onLoad((options) => {
   display: block;
   font-size: $font-size-base;
   color: $ink;
+  line-height: $lh-base;
+}
+
+/* 研判结论（报告权威结论块）：页面最重要的结论卡片，品牌色左边框强调 */
+.jd-conclusion {
+  background: $bg-card;
+  border: 1rpx solid $primary-100;
+  border-left: 6rpx solid $primary;
+  border-radius: $radius-base;
+  padding: 24rpx 28rpx;
+  margin-bottom: 20rpx;
+}
+
+.jd-conclusion__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 14rpx;
+}
+
+.jd-conclusion__title {
+  font-size: $font-size-md;
+  font-weight: 600;
+  color: $ink;
+  line-height: $lh-base;
+}
+
+.jd-conclusion__tag {
+  flex-shrink: 0;
+  padding: 4rpx 16rpx;
+  border-radius: $r-xs;
+  border: 1rpx solid transparent;
+}
+
+.jd-conclusion__tag-text {
+  font-size: $font-size-sm;
+  font-weight: 600;
+  line-height: $lh-tight;
+}
+
+.jd-conclusion__tag--confirmed {
+  background: $primary-50;
+  border-color: $primary-200;
+}
+
+.jd-conclusion__tag--confirmed .jd-conclusion__tag-text {
+  color: $primary;
+}
+
+.jd-conclusion__tag--hypothesis {
+  background: $warning-bg;
+  border-color: $warning-soft;
+}
+
+.jd-conclusion__tag--hypothesis .jd-conclusion__tag-text {
+  color: $warning;
+}
+
+.jd-conclusion__tag--insufficient,
+.jd-conclusion__tag--neutral {
+  background: $bg-soft;
+  border-color: $line-strong;
+}
+
+.jd-conclusion__tag--insufficient .jd-conclusion__tag-text,
+.jd-conclusion__tag--neutral .jd-conclusion__tag-text {
+  color: $ink-soft;
+}
+
+.jd-conclusion__thesis {
+  display: block;
+  font-size: $font-size-lg;
+  font-weight: 600;
+  color: $ink;
+  line-height: $lh-base;
+  margin-bottom: 14rpx;
+  white-space: pre-wrap;
+}
+
+.jd-conclusion__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx 16rpx;
+}
+
+.jd-conclusion__meta-item {
+  font-size: $font-size-sm;
+  color: $ink-soft;
+  line-height: $lh-base;
+}
+
+.jd-conclusion__note {
+  display: block;
+  margin-top: 10rpx;
+  font-size: $font-size-sm;
+  color: $warning;
   line-height: $lh-base;
 }
 
