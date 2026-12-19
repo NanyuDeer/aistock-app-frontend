@@ -15,6 +15,7 @@ import type {
   FiveQuestionKey,
   FiveQuestionSource,
   FiveQuestionView,
+  FiveQuestionsAttribution,
   FiveQuestionsPayload,
   PricingThreeView,
   RefutationCoverage,
@@ -438,6 +439,37 @@ function normalizeStopCheck(raw: Record<string, unknown>): StopCheckView {
   }
 }
 
+/** 容错解析加性 attribution 字段：缺失/非对象→undefined；只接受 string/null */
+function normalizeAttribution(raw: unknown): FiveQuestionsAttribution | undefined {
+  if (!isRecord(raw)) return undefined
+  const out: FiveQuestionsAttribution = {}
+  const status = asString(raw.status).trim()
+  if (status) out.status = status
+  const confidence = asString(raw.confidence).trim()
+  if (confidence) out.confidence = confidence
+  if (typeof raw.primary_chain_id === 'string') {
+    const value = raw.primary_chain_id.trim()
+    out.primary_chain_id = value || null
+  } else if (raw.primary_chain_id === null) {
+    out.primary_chain_id = null
+  }
+  if (typeof raw.alternative_chain_id === 'string') {
+    const value = raw.alternative_chain_id.trim()
+    out.alternative_chain_id = value || null
+  } else if (raw.alternative_chain_id === null) {
+    out.alternative_chain_id = null
+  }
+  const primaryVerdict = asString(raw.primary_verdict).trim()
+  if (primaryVerdict) out.primary_verdict = primaryVerdict
+  const hasAnyField =
+    out.status !== undefined ||
+    out.confidence !== undefined ||
+    typeof out.primary_chain_id === 'string' ||
+    typeof out.alternative_chain_id === 'string' ||
+    out.primary_verdict !== undefined
+  return hasAnyField ? out : undefined
+}
+
 /**
  * 容错解析 content.five_questions：
  * - 非对象 → null（页面显示「该日研判暂无五问数据」）；
@@ -468,6 +500,7 @@ export function normalizeFiveQuestions(raw: unknown): FiveQuestionsPayload | nul
   }
   let shadowAudit: ShadowAuditView | null = null
   if (isRecord(raw.shadow_audit)) shadowAudit = raw.shadow_audit as ShadowAuditView
+  const attribution = normalizeAttribution(raw.attribution)
 
   return {
     schema_version: asString(raw.schema_version),
@@ -475,6 +508,7 @@ export function normalizeFiveQuestions(raw: unknown): FiveQuestionsPayload | nul
     judgment_id: asString(raw.judgment_id),
     parent_judgment_ids: asStringArray(raw.parent_judgment_ids),
     judgment: isRecord(raw.judgment) ? raw.judgment : {},
+    ...(attribution ? { attribution } : {}),
     claims,
     questions_view: questions,
     conflicts: normalizeConflicts(raw.conflicts),
@@ -873,4 +907,129 @@ export function crossPeriodText(cross: CrossPeriodView | null | undefined): stri
   else if (cross.window) parts.push(`近 ${cross.window} 个交易日`)
   if (cross.missing_dates?.length) parts.push(`缺失 ${cross.missing_dates.join('、')}`)
   return parts.join(' · ')
+}
+
+/* ===================== 研判结论（报告权威结论块） ===================== */
+
+export interface ConclusionSummary {
+  /** 页面是否渲染结论块（旧 payload 无 attribution 且 judgment 无结论字段时为 false） */
+  visible: boolean
+  /** 结论正文：judgment.thesis，空则回退 attribution.primary_verdict */
+  thesis: string
+  status: string
+  statusLabel: string
+  statusTone: 'confirmed' | 'hypothesis' | 'insufficient' | 'neutral'
+  /** 主因行（已知四类中文化；未知 id 去下划线） */
+  primaryLine: string
+  confidenceLabel: string
+  verifyAtLabel: string
+  hypothesisNote: string
+}
+
+const CONCLUSION_STATUS_LABELS: Record<string, string> = {
+  confirmed: '已确认',
+  hypothesis: '假设（待确认）',
+  insufficient: '证据不足',
+  not_applicable: '不适用',
+}
+
+const CONCLUSION_STATUS_TONES: Record<
+  string,
+  'confirmed' | 'hypothesis' | 'insufficient' | 'neutral'
+> = {
+  confirmed: 'confirmed',
+  hypothesis: 'hypothesis',
+  insufficient: 'insufficient',
+  not_applicable: 'neutral',
+}
+
+const CONCLUSION_CONFIDENCE_LABELS: Record<string, string> = {
+  high: '高',
+  medium: '中',
+  low: '低',
+}
+
+/** 候选主因 id → 中文；未知 id 去掉下划线保留可读 */
+function categoryLabel(id: string | null | undefined): string {
+  const raw = (id ?? '').trim()
+  if (!raw) return ''
+  const label = CANDIDATE_CATEGORY_LABELS[raw]
+  if (label) return label
+  return raw.replace(/_/g, ' ').trim()
+}
+
+function confidenceLabelOf(value: unknown): string {
+  const key = asString(value).trim().toLowerCase()
+  if (!key) return ''
+  return CONCLUSION_CONFIDENCE_LABELS[key] ?? ''
+}
+
+/** 验证日只展示 YYYY-MM-DD：纯日期原样，ISO 时间转上海日期，不裸露 T/Z */
+function formatVerifyDateLabel(value: unknown): string {
+  const raw = asString(value).trim()
+  if (!raw) return ''
+  if (DATE_ONLY_RE.test(raw)) return raw
+  const formatted = formatShanghaiDateTime(raw)
+  if (!formatted) return ''
+  const datePart = formatted.slice(0, 10)
+  return DATE_ONLY_RE.test(datePart) ? datePart : ''
+}
+
+/**
+ * 报告权威结论摘要：把 judgment/attribution 里的状态、主因、置信度、验证日、
+ * 结论正文收敛成页面顶部「研判结论」块可直接渲染的字段；旧报告缺失时 visible=false。
+ */
+export function conclusionSummary(
+  payload: FiveQuestionsPayload | null | undefined,
+): ConclusionSummary {
+  const attribution = payload?.attribution
+  const judgment = isRecord(payload?.judgment) ? payload.judgment : {}
+  const judgmentStatus = asString(judgment.attribution_status).trim()
+  const rawStatus = (attribution?.status ?? judgmentStatus).trim().toLowerCase()
+  const statusLabel = CONCLUSION_STATUS_LABELS[rawStatus] ?? '未知'
+  const statusTone = CONCLUSION_STATUS_TONES[rawStatus] ?? 'neutral'
+
+  const thesisRaw =
+    asString(judgment.thesis).trim() || (attribution?.primary_verdict ?? '').trim()
+  const thesis = humanizeMachineText(thesisRaw).trim()
+
+  const primaryChainId = (attribution?.primary_chain_id ?? '').trim()
+  const alternativeChainId = (attribution?.alternative_chain_id ?? '').trim()
+  let primaryLine: string
+  if (rawStatus === 'not_applicable') {
+    primaryLine = '未检测到显著市场现象'
+  } else if (primaryChainId) {
+    primaryLine = `主因：${categoryLabel(primaryChainId)}`
+  } else if (alternativeChainId) {
+    primaryLine = `备选主因：${categoryLabel(alternativeChainId)}（主因待确认）`
+  } else {
+    primaryLine = '主因：未确认'
+  }
+
+  const marketMove = isRecord(judgment.market_move) ? judgment.market_move : null
+  const confidenceLabel =
+    confidenceLabelOf(attribution?.confidence) || confidenceLabelOf(marketMove?.confidence)
+
+  const verifyAt = asString(judgment.verify_at).trim()
+  const verifyAtLabel = formatVerifyDateLabel(verifyAt)
+
+  const hasJudgmentSignal =
+    asString(judgment.thesis).trim() !== '' ||
+    judgmentStatus !== '' ||
+    verifyAt !== '' ||
+    confidenceLabelOf(marketMove?.confidence) !== ''
+  const visible = Boolean(attribution) || hasJudgmentSignal
+  const hypothesisNote = rawStatus === 'hypothesis' ? '当前为假设级结论，尚待验证' : ''
+
+  return {
+    visible,
+    thesis,
+    status: rawStatus,
+    statusLabel,
+    statusTone,
+    primaryLine,
+    confidenceLabel,
+    verifyAtLabel,
+    hypothesisNote,
+  }
 }
