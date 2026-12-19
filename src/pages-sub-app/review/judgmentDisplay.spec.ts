@@ -17,8 +17,12 @@ import {
   depthHint,
   depthLabel,
   depthTone,
+  displayClaims,
   expectationHonestyText,
+  humanizeMachineText,
   humanizeMissing,
+  humanizeNotification,
+  humanizeProvider,
   invalidIfText,
   missingLines,
   normalizeFiveQuestions,
@@ -26,6 +30,9 @@ import {
   refutationVerdictLabel,
   refutationVerdictTone,
   sanitizePricingText,
+  sourceAdmissionLabel,
+  sourceDetailLines,
+  sourceDetailText,
   sourcesForItem,
   statusLabel,
   transmissionChain,
@@ -176,7 +183,9 @@ describe('FB-2 Q3 主动诚实文案（不裸露机器码）', () => {
     const text = expectationHonestyText(itemOf(payload, 'expectation'))
     expect(text).toContain('主动不答')
     expect(text).toContain('暂不可答')
-    expect(text).toContain('官方首发证据来源尚未接入，本批不投影预期证据')
+    expect(text).toContain('官方首发证据来源尚未接入')
+    // 内部行话（本批/投影/影子/台账）不上屏
+    expect(text).not.toMatch(/本批|投影|影子|台账/)
     expect(text).not.toContain('official_release_proof_unavailable')
   })
 
@@ -462,5 +471,226 @@ describe('反对意见文案与覆盖范围', () => {
 
     const dateOnly = invalidIfText({ condition: 'x', verify_at: '2026-12-22' })
     expect(dateOnly).toContain('验证日：2026-12-22')
+  })
+})
+
+describe('裸字段/机器词中文化', () => {
+  it('admission 映射：ok/partial/failed 转中文，未知值不展示', () => {
+    expect(sourceAdmissionLabel('ok')).toBe('已通过')
+    expect(sourceAdmissionLabel('partial')).toBe('部分通过')
+    expect(sourceAdmissionLabel('failed')).toBe('未通过')
+    expect(sourceAdmissionLabel('weird_status')).toBe('')
+    expect(sourceAdmissionLabel(null)).toBe('')
+    expect(sourceAdmissionLabel(undefined)).toBe('')
+  })
+
+  it('humanizeProvider 映射已知检索工具，tushare 可读化，未知去掉下划线机器码', () => {
+    expect(humanizeProvider('tavily_domestic_policy')).toBe('境内政策检索')
+    expect(humanizeProvider('tavily_finance_search')).toBe('财经检索')
+    expect(humanizeProvider('anysearch')).toBe('公开检索')
+    expect(humanizeProvider('jin10')).toBe('金十')
+    expect(humanizeProvider('tushare:daily_basic')).toBe('Tushare daily basic')
+    expect(humanizeProvider('some_vendor_api')).toBe('some vendor api')
+    expect(humanizeProvider('warehouse')).toBe('warehouse')
+    expect(humanizeProvider(null)).toBe('')
+  })
+
+  it('来源详情/摘要走 admission + provider 映射，不再出现「准入 ok」', () => {
+    const source = {
+      evidence_id: 'EVID_X',
+      kind: 'news',
+      provider: 'tavily_domestic_policy',
+      title: '政策落地',
+      url: null,
+      occurred_at: null,
+      published_at: null,
+      fetched_at: null,
+      admission: 'ok',
+      quality: 'high',
+    }
+    const lines = sourceDetailLines(source)
+    expect(lines).toContain('标题：政策落地')
+    const meta = lines.find((line) => line.startsWith('来源')) ?? ''
+    expect(meta).toContain('来源 境内政策检索')
+    expect(meta).toContain('准入 已通过')
+    expect(meta).not.toContain('准入 ok')
+    expect(meta).not.toContain('tavily_domestic_policy')
+    const text = sourceDetailText(source)
+    expect(text).toContain('准入 已通过')
+    expect(text).not.toContain('准入 ok')
+    // 未知 admission 不展示（不裸露英文）
+    const unknownMeta = sourceDetailLines({ ...source, admission: 'mystery' }).find((line) =>
+      line.startsWith('来源'),
+    ) ?? ''
+    expect(unknownMeta).not.toContain('准入')
+  })
+
+  it('humanizeNotification：置信度高中低 + 括号内检索工具码中文化', () => {
+    expect(
+      humanizeNotification('【收盘溯源】2026-12-10：指数震荡，置信度：medium'),
+    ).toBe('【收盘溯源】2026-12-10：指数震荡，置信度：中')
+    expect(humanizeNotification('置信度：high')).toBe('置信度：高')
+    expect(humanizeNotification('置信度: low')).toBe('置信度：低')
+    const withTool = humanizeNotification(
+      '【收盘溯源】2026-12-10：政策落地，置信度：medium（tavily_domestic_policy），资金面改善(anysearch)',
+    )
+    expect(withTool).toContain('置信度：中')
+    expect(withTool).toContain('境内政策检索')
+    expect(withTool).toContain('公开检索')
+    expect(withTool).toContain('政策落地')
+    expect(withTool).toContain('资金面改善')
+    expect(withTool).not.toContain('tavily_domestic_policy')
+    expect(withTool).not.toContain('anysearch')
+    expect(withTool).not.toContain('medium')
+    expect(humanizeNotification('预警：tavily_finance_search 发现异常')).toContain('财经检索')
+    expect(humanizeNotification('')).toBe('')
+    expect(humanizeNotification(null)).toBe('')
+  })
+
+  it('humanizeMachineText：候选类别 id 与结论词中文化（兼容中文紧邻）', () => {
+    expect(
+      humanizeMachineText('主因 industry_technology_supply 与备选 market_positioning_liquidity 因果链分歧'),
+    ).toBe('主因 产业与技术供给 与备选 市场定位与资金面 因果链分歧')
+    expect(humanizeMachineText('domestic_macro_policy 对 global_risk_liquidity')).toBe(
+      '国内宏观与政策 对 全球风险与流动性',
+    )
+    expect(humanizeMachineText('结论 upheld')).toBe('结论 成立')
+    expect(humanizeMachineText('整体维持upheld')).toBe('整体维持成立')
+    expect(humanizeMachineText('INCONCLUSIVE')).toBe('无法判断')
+    expect(humanizeMachineText('overturned；weakened')).toBe('被推翻；被削弱')
+    expect(humanizeMachineText('无机器词的中文')).toBe('无机器词的中文')
+    expect(humanizeMachineText(null)).toBe('')
+  })
+
+  it('Q3/Q5 内部行话（影子/本批/台账/投影）映射成用户可读', () => {
+    expect(
+      humanizeMissing([
+        '本批不接入宏观预期台账（影子只做日链投影）',
+        '官方首发证据来源尚未接入，本批不投影预期证据',
+      ]),
+    ).toEqual(['暂未接入宏观预期数据源', '官方首发证据来源尚未接入'])
+    expect(
+      humanizeMissing(['official_release_proof_unavailable', '中文缺口说明', 'future_code_x']),
+    ).toEqual(['缺官方首发证明', '中文缺口说明'])
+    const internalOnly: FiveQuestionView = {
+      key: 'expectation',
+      status: 'insufficient',
+      claims: [],
+      missing: ['official_release_proof_unavailable', '官方首发证据来源尚未接入，本批不投影预期证据'],
+      sources: [],
+    }
+    expect(expectationHonestyText(internalOnly)).toBe('主动不答 · 官方首发证据来源尚未接入，暂不可答')
+    const ledgerOnly: FiveQuestionView = {
+      key: 'expectation',
+      status: 'insufficient',
+      claims: [],
+      missing: ['本批不接入宏观预期台账（影子只做日链投影）'],
+      sources: [],
+    }
+    const ledgerText = expectationHonestyText(ledgerOnly)
+    expect(ledgerText).toContain('暂未接入宏观预期数据源')
+    expect(ledgerText).not.toMatch(/影子|本批|台账|投影/)
+  })
+
+  it('conflictText 对 reason/resolution 做机器词中文化，parties 逻辑不变', () => {
+    const text = conflictText({
+      kind: 'transmission_vs_pricing',
+      parties: ['transmission', 'pricing'],
+      reason: '主因 industry_technology_supply 与备选 market_positioning_liquidity 冲突，整体维持upheld',
+      resolution: '保留分歧 inconclusive',
+    })
+    expect(text).toContain('传导 vs 定价')
+    expect(text).toContain('产业与技术供给')
+    expect(text).toContain('市场定位与资金面')
+    expect(text).toContain('成立')
+    expect(text).not.toContain('industry_technology_supply')
+    expect(text).not.toContain('market_positioning_liquidity')
+    expect(text).not.toContain('upheld')
+    expect(text).not.toContain('inconclusive')
+  })
+})
+
+describe('展示层去重（原始 claims 不改）', () => {
+  it('Q4 合并模板重复 claim 被过滤，其他 claim 保留且原始数据不动', () => {
+    const item: FiveQuestionView = {
+      key: 'pricing',
+      status: 'hypothesis',
+      pricing: { priced_in: 'a', not_priced_in: 'b', repricing_trigger: 'c' },
+      claims: [
+        {
+          claim_id: 'dup_pricing',
+          statement: '价格已含：降息 25bp；尚未计入：降息 50bp；重定价触发：点阵图',
+          status: 'hypothesis',
+        },
+        { claim_id: 'keep_pricing', statement: '降息预期已计入 65% 的空间', status: 'hypothesis' },
+      ],
+      missing: [],
+      sources: [],
+    }
+    const visible = displayClaims(item)
+    expect(visible.map((c) => c.claim_id)).toEqual(['keep_pricing'])
+    expect(item.claims).toHaveLength(2)
+
+    // 没有 pricing 三小块时不过滤（不误伤）
+    const noPricing: FiveQuestionView = { ...item, pricing: undefined }
+    expect(displayClaims(noPricing).map((c) => c.claim_id)).toEqual(['dup_pricing', 'keep_pricing'])
+  })
+
+  it('Q2 与 chain 拼接重复的 claim 被过滤，其他保留且无 chain 不过滤', () => {
+    const chain = ['美联储降息预期升温', '美债收益率下行', '北向资金回流', '成长股估值修复']
+    const item: FiveQuestionView = {
+      key: 'transmission',
+      status: 'confirmed',
+      transmission_depth: { depth: 'flow', self_assessed: true, chain },
+      claims: [
+        { claim_id: 'dup_equal', statement: chain.join('→'), status: 'confirmed' },
+        { claim_id: 'dup_contains', statement: `传导链：${chain.join(' → ')}`, status: 'confirmed' },
+        { claim_id: 'keep_trans', statement: '资金回流成长股，成长股估值修复', status: 'confirmed' },
+      ],
+      missing: [],
+      sources: [],
+    }
+    const visible = displayClaims(item)
+    expect(visible.map((c) => c.claim_id)).toEqual(['keep_trans'])
+    expect(item.claims).toHaveLength(3)
+
+    const noChain: FiveQuestionView = {
+      ...item,
+      transmission_depth: { depth: 'fact', self_assessed: false, chain: [] },
+    }
+    expect(displayClaims(noChain).map((c) => c.claim_id)).toEqual(['dup_equal', 'dup_contains', 'keep_trans'])
+  })
+
+  it('Q2 箭头拼接 claim 与 chain 节点文字不完全一致时同样过滤，非箭头 claim 保留', () => {
+    const chain = ['美联储降息预期升温', '美债收益率下行', '北向资金回流', '成长股估值修复']
+    const item: FiveQuestionView = {
+      key: 'transmission',
+      status: 'confirmed',
+      transmission_depth: { depth: 'flow', self_assessed: true, chain },
+      claims: [
+        {
+          claim_id: 'dup_projection_cn',
+          statement: '美联储降息预期升温 → 美债收益率回落 → 北向资金净流入 → 成长股反弹',
+          status: 'confirmed',
+        },
+        {
+          claim_id: 'dup_projection_ascii',
+          statement: '美联储降息预期升温 -> 美债收益率下行 -> 北向资金回流',
+          status: 'confirmed',
+        },
+        { claim_id: 'keep_trans', statement: '资金回流成长股，成长股估值修复', status: 'confirmed' },
+      ],
+      missing: [],
+      sources: [],
+    }
+    expect(displayClaims(item).map((c) => c.claim_id)).toEqual(['keep_trans'])
+    expect(item.claims).toHaveLength(3)
+
+    // 只有 1 个 chain 节点（有真实 chain 但无箭头）时，含箭头的投影 claim 仍应隐藏
+    const singleChain: FiveQuestionView = {
+      ...item,
+      transmission_depth: { depth: 'fact', self_assessed: false, chain: ['单环线索'] },
+    }
+    expect(displayClaims(singleChain).map((c) => c.claim_id)).toEqual(['keep_trans'])
   })
 })

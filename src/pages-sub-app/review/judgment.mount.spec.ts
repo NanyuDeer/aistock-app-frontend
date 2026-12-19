@@ -91,11 +91,29 @@ describe('judgment.vue 研判详情页', () => {
     expect(wrapper.text()).toContain('反对意见')
     expect(wrapper.text()).toContain('被削弱')
     expect(wrapper.find('.jd-sources').exists()).toBe(true)
-    expect(wrapper.text()).toContain('上游研判：morning:2026-12-17')
-    expect(wrapper.text()).toContain('央行开展 5000 亿元 MLF 操作')
-    expect(wrapper.text()).toContain('证据账本：14 条')
+    // 表头只显示日期，不裸露原始 judgment_id
+    expect(wrapper.find('.jd-head').text()).toBe('2026-12-17')
+    expect(wrapper.find('.jd-head__id').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('review:2026-12-17')
+    // 来源默认折叠：标题/血缘/账本可见，来源明细不铺开
+    const sourcesBlock = wrapper.find('.jd-sources')
+    expect(sourcesBlock.text()).toContain('上游研判：morning:2026-12-17')
+    expect(sourcesBlock.text()).toContain('证据账本：14 条')
+    expect(sourcesBlock.text()).toContain('来源 2 条 · 展开 ▾')
+    expect(sourcesBlock.text()).not.toContain('央行开展 5000 亿元 MLF 操作')
+    // 点击展开后显示来源明细（admission/provider 已中文化），再点收起
+    await wrapper.find('.jd-sources__toggle').trigger('tap')
+    expect(wrapper.find('.jd-sources').text()).toContain('央行开展 5000 亿元 MLF 操作')
+    expect(wrapper.find('.jd-sources').text()).toContain('来源 2 条 · 收起 ▴')
+    expect(wrapper.find('.jd-source__meta').text()).toContain('准入 已通过')
+    expect(wrapper.find('.jd-sources').text()).not.toContain('准入 ok')
+    await wrapper.find('.jd-sources__toggle').trigger('tap')
+    expect(wrapper.find('.jd-sources').text()).not.toContain('央行开展 5000 亿元 MLF 操作')
     expect(wrapper.text()).toContain('过去 5 个交易日 3 次同一主因类别，判定为持续')
     expect(wrapper.text()).toContain('【收盘溯源】2026-12-17')
+    // 通知里的置信度档位中文化
+    expect(wrapper.find('.jd-notify').text()).toContain('置信度：中')
+    expect(wrapper.find('.jd-notify').text()).not.toContain('medium')
     expect(wrapper.text()).toContain('以上内容不构成投资建议')
     // 五问 → 反对意见 DOM 顺序
     const fqp = wrapper.find('.fqp')
@@ -103,6 +121,48 @@ describe('judgment.vue 研判详情页', () => {
     expect(fqp.element.compareDocumentPosition(jrb.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     // 请求日期与报告日期一致时不显示错配提示
     expect(wrapper.find('.jd-mismatch').exists()).toBe(false)
+  })
+
+  it('通知与来源里的检索工具码/置信度映射成中文，不裸露机器码', async () => {
+    const payload = makeFiveQuestionsPayload({
+      notification: '【收盘溯源】2026-12-10：政策落地，置信度：medium（tavily_domestic_policy）',
+    })
+    payload.sources = [
+      { ...payload.sources![0], provider: 'tavily_domestic_policy', admission: 'partial' },
+    ]
+    reviewReportApiMock.getByDate.mockResolvedValue({
+      report_type: 'review',
+      report_date: '2026-12-17',
+      content: { five_questions: payload },
+    })
+    const wrapper = mount(judgment)
+    await flushPromises()
+    const notify = wrapper.find('.jd-notify').text()
+    expect(notify).toContain('置信度：中')
+    expect(notify).toContain('境内政策检索')
+    expect(notify).toContain('政策落地')
+    expect(notify).not.toContain('medium')
+    expect(notify).not.toContain('tavily_domestic_policy')
+    await wrapper.find('.jd-sources__toggle').trigger('tap')
+    const meta = wrapper.find('.jd-source__meta').text()
+    expect(meta).toContain('来源 境内政策检索')
+    expect(meta).toContain('准入 部分通过')
+    expect(meta).not.toContain('tavily_domestic_policy')
+    expect(meta).not.toContain('partial')
+  })
+
+  it('无来源时保留「来源：本日冻结快照」fallback，不显示展开 toggle', async () => {
+    const payload = makeFiveQuestionsPayload({ sources: [] })
+    reviewReportApiMock.getByDate.mockResolvedValue({
+      report_type: 'review',
+      report_date: '2026-12-17',
+      content: { five_questions: payload },
+    })
+    const wrapper = mount(judgment)
+    await flushPromises()
+    const sourcesBlock = wrapper.find('.jd-sources')
+    expect(sourcesBlock.text()).toContain('来源：本日冻结快照')
+    expect(sourcesBlock.find('.jd-sources__toggle').exists()).toBe(false)
   })
 
   it('payload.date 与请求日期不一致时显示提示条（后端降级返回最近一份）', async () => {

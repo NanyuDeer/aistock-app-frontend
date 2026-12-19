@@ -70,6 +70,18 @@ const MACHINE_CODE_TRANSLATIONS: Record<string, string> = {
   official_release_proof_unavailable: '缺官方首发证明',
 }
 
+/**
+ * 缺口说明里的内部行话 → 用户可读：
+ * 后端把内部账本/投影实现写进了 missing 文案，直接上屏会让用户看不懂在说什么。
+ */
+const INTERNAL_PHRASE_TRANSLATIONS: ReadonlyArray<readonly [string, string]> = [
+  ['本批不接入宏观预期台账（影子只做日链投影）', '暂未接入宏观预期数据源'],
+  ['官方首发证据来源尚未接入，本批不投影预期证据', '官方首发证据来源尚未接入'],
+]
+
+/** 内部行话兜底词：命中即丢弃该分句，避免「影子/本批/台账/投影」上屏 */
+const INTERNAL_JARGON_RE = /影子|本批|台账|投影/
+
 /** 下划线机器码形态（a_b / a_b_c）；裸码不得直接展示给用户 */
 const MACHINE_CODE_RE = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/
 
@@ -79,19 +91,44 @@ export function isMachineCodeText(raw: string): boolean {
   return MACHINE_CODE_RE.test(raw.trim())
 }
 
+/** 中文缺口说明里的内部行话替换；未知行话分句丢弃 */
+function translateInternalPhrases(text: string): string {
+  const trimmed = text.trim()
+  if (!trimmed) return ''
+  let out = trimmed
+  for (const [from, to] of INTERNAL_PHRASE_TRANSLATIONS) {
+    if (out.includes(from)) out = out.split(from).join(to)
+  }
+  if (INTERNAL_JARGON_RE.test(out)) {
+    const kept = out
+      .split(/[，,；;]/)
+      .map((clause) => clause.trim())
+      .filter(Boolean)
+      .filter((clause) => !INTERNAL_JARGON_RE.test(clause))
+    out = kept.join('，')
+  }
+  return out.trim()
+}
+
+/** 单条缺口文本人话化：已知机器码翻译、未知机器码丢弃、内部行话中文化 */
+function translateGapText(text: string): string {
+  const trimmed = text.trim()
+  if (!trimmed) return ''
+  const translated = MACHINE_CODE_TRANSLATIONS[trimmed]
+  if (translated) return translated
+  if (isMachineCodeText(trimmed)) return ''
+  return translateInternalPhrases(trimmed)
+}
+
 /** 过滤/翻译缺口列表：已知机器码转中文，未知机器码丢弃，保留中文说明 */
 export function humanizeMissing(missing: string[] | null | undefined): string[] {
   const out: string[] = []
   for (const entry of missing ?? []) {
     const text = String(entry ?? '').trim()
     if (!text) continue
-    const translated = MACHINE_CODE_TRANSLATIONS[text]
-    if (translated) {
-      if (!out.includes(translated)) out.push(translated)
-      continue
-    }
-    if (isMachineCodeText(text)) continue
-    if (!out.includes(text)) out.push(text)
+    const human = translateGapText(text)
+    if (!human) continue
+    if (!out.includes(human)) out.push(human)
   }
   return out
 }
@@ -112,7 +149,8 @@ export function expectationHonestyText(item: FiveQuestionView): string {
       continue
     }
     if (isMachineCodeText(text)) continue
-    if (!chineseTexts.includes(text)) chineseTexts.push(text)
+    const human = translateInternalPhrases(text)
+    if (human && !chineseTexts.includes(human)) chineseTexts.push(human)
   }
   let detail: string
   if (chineseTexts.length) detail = chineseTexts.join('；')
@@ -477,11 +515,109 @@ export function parentJudgmentText(payload: FiveQuestionsPayload | null | undefi
   return `上游研判：${ids.join('、')}`
 }
 
+/** 检索工具/数据源 provider 机器码 → 用户可读中文 */
+const PROVIDER_LABELS: Record<string, string> = {
+  tavily_domestic_policy: '境内政策检索',
+  tavily_finance_search: '财经检索',
+  anysearch: '公开检索',
+  jin10: '金十',
+}
+
+/** provider 可读化：已知映射中文，tushare:xxx 转可读，未知去掉下划线机器码 */
+export function humanizeProvider(provider: string | null | undefined): string {
+  if (typeof provider !== 'string') return ''
+  const raw = provider.trim()
+  if (!raw) return ''
+  const lower = raw.toLowerCase()
+  if (PROVIDER_LABELS[lower]) return PROVIDER_LABELS[lower]
+  if (lower === 'tushare') return 'Tushare'
+  if (lower.startsWith('tushare:')) {
+    const rest = raw.slice(raw.indexOf(':') + 1).trim().replace(/_/g, ' ')
+    return rest ? `Tushare ${rest}` : 'Tushare'
+  }
+  if (lower.startsWith('tavily_') || lower.startsWith('tavily:')) return '公开检索'
+  // 未知 provider 保留可读信息，但不裸露下划线机器码
+  return raw.replace(/_/g, ' ').trim()
+}
+
+const SOURCE_ADMISSION_LABELS: Record<string, string> = {
+  ok: '已通过',
+  partial: '部分通过',
+  failed: '未通过',
+}
+
+/** 来源准入状态中文化；未知值不展示（避免裸出英文） */
+export function sourceAdmissionLabel(admission: string | null | undefined): string {
+  if (!admission) return ''
+  return SOURCE_ADMISSION_LABELS[admission.trim().toLowerCase()] ?? ''
+}
+
+const NOTIFICATION_CONFIDENCE_LABELS: Record<string, string> = {
+  high: '高',
+  medium: '中',
+  low: '低',
+}
+
+/** 通知文本可读化：置信度档位中文化 + 括号内检索工具码中文化/去机器码 */
+export function humanizeNotification(text: string | null | undefined): string {
+  if (typeof text !== 'string' || !text.trim()) return ''
+  let out = text
+  // 置信度：medium / 置信度 medium → 置信度：中
+  out = out.replace(/置信度\s*[:：]?\s*(high|medium|low)\b/gi, (_match, level: string) => {
+    const label = NOTIFICATION_CONFIDENCE_LABELS[level.toLowerCase()] ?? level
+    return `置信度：${label}`
+  })
+  // 括号内检索工具码：已知映射成中文，未知下划线机器码整段移除（不破坏其他文字）
+  out = out.replace(/[（(]\s*([a-z][a-z0-9_]*(?::[a-z0-9_]+)?)\s*[）)]/gi, (match, token: string) => {
+    const key = token.toLowerCase()
+    if (PROVIDER_LABELS[key]) return `（${PROVIDER_LABELS[key]}）`
+    if (key.includes('_')) return ''
+    return match
+  })
+  // 括号外残留的检索工具码
+  out = out.replace(/\b(tavily_[a-z0-9_]+|anysearch|jin10)\b/gi, (match) => {
+    const key = match.toLowerCase()
+    return PROVIDER_LABELS[key] ?? (key.startsWith('tavily') ? '公开检索' : match)
+  })
+  return out
+}
+
+const CANDIDATE_CATEGORY_LABELS: Record<string, string> = {
+  industry_technology_supply: '产业与技术供给',
+  market_positioning_liquidity: '市场定位与资金面',
+  domestic_macro_policy: '国内宏观与政策',
+  global_risk_liquidity: '全球风险与流动性',
+}
+
+const CONCLUSION_WORD_LABELS: Record<string, string> = {
+  upheld: '成立',
+  inconclusive: '无法判断',
+  overturned: '被推翻',
+  weakened: '被削弱',
+}
+
+/**
+ * 冲突/反证自由文本里的机器词中文化：
+ * - 候选类别 id → 中文；
+ * - 结论词 upheld/inconclusive/overturned/weakened → 成立/无法判断/被推翻/被削弱（大小写不敏感、按词边界，兼容中文紧邻）。
+ */
+export function humanizeMachineText(text: string | null | undefined): string {
+  if (typeof text !== 'string' || !text) return ''
+  let out = text
+  for (const [code, label] of Object.entries(CANDIDATE_CATEGORY_LABELS)) {
+    if (out.includes(code)) out = out.split(code).join(label)
+  }
+  out = out.replace(/\b(upheld|inconclusive|overturned|weakened)\b/gi, (match) => {
+    return CONCLUSION_WORD_LABELS[match.toLowerCase()] ?? match
+  })
+  return out
+}
+
 export function sourceTitle(source: FiveQuestionSource | null | undefined): string {
   if (!source) return '来源'
   return (
     (source.title ?? '').trim() ||
-    (source.provider ?? '').trim() ||
+    humanizeProvider(source.provider) ||
     (source.evidence_id ?? '').trim() ||
     '来源'
   )
@@ -517,12 +653,14 @@ export function sourceDetailLines(
   if (!source) return [`来源 ${fallbackId || '未知'}：详情暂缺`]
   const lines: string[] = [`标题：${sourceTitle(source)}`]
   const meta: string[] = []
-  if (source.provider) meta.push(`来源 ${source.provider}`)
+  const providerLabel = humanizeProvider(source.provider)
+  if (providerLabel) meta.push(`来源 ${providerLabel}`)
   const kindLabel = sourceKindLabel(source.kind)
   if (kindLabel) meta.push(kindLabel)
   const qualityLabel = sourceQualityLabel(source.quality)
   if (qualityLabel) meta.push(qualityLabel)
-  if (source.admission) meta.push(`准入 ${source.admission}`)
+  const admissionLabel = sourceAdmissionLabel(source.admission)
+  if (admissionLabel) meta.push(`准入 ${admissionLabel}`)
   if (meta.length) lines.push(meta.join(' · '))
   const published = formatShanghaiDateTime(source.published_at ?? undefined)
   if (published) lines.push(`发布 ${published}`)
@@ -549,11 +687,55 @@ export function conflictText(conflict: FiveQuestionConflict): string {
   const parts: string[] = []
   const parties = conflictPartiesText(conflict.parties)
   if (parties) parts.push(parties)
-  const reason = (conflict.reason ?? '').trim()
+  const reason = humanizeMachineText(conflict.reason ?? '').trim()
   if (reason) parts.push(reason)
-  const resolution = (conflict.resolution ?? '').trim()
+  const resolution = humanizeMachineText(conflict.resolution ?? '').trim()
   if (resolution) parts.push(`处理：${resolution}`)
   return parts.join('；')
+}
+
+/* ===================== 展示层去重 ===================== */
+
+const PRICING_DUP_PREFIX = '价格已含：'
+
+function isDuplicatePricingClaim(statement: string): boolean {
+  const text = statement.trim()
+  return (
+    text.startsWith(PRICING_DUP_PREFIX) &&
+    text.includes('尚未计入：') &&
+    text.includes('重定价触发：')
+  )
+}
+
+function normalizeChainText(text: string): string {
+  return text.replace(/\s+/g, '')
+}
+
+/**
+ * 展示层过滤与上方结构化区块重复的 claim（不改顶层 questions_view 原始数据）：
+ * - Q4：三小块已渲染时，隐藏「价格已含：…尚未计入：…重定价触发：…」合并模板 claim；
+ * - Q2：链条节点已渲染时，隐藏与 chain.join('→') 相同或包含该拼接串的 claim。
+ */
+export function displayClaims(item: FiveQuestionView): FiveQuestionClaimView[] {
+  const claims = item.claims ?? []
+  if (item.key === 'pricing' && item.pricing) {
+    return claims.filter((claim) => !isDuplicatePricingClaim(claim.statement ?? ''))
+  }
+  if (item.key === 'transmission') {
+    const chain = transmissionChain(item)
+    if (chain.length) {
+      const chainText = normalizeChainText(chain.join('→'))
+      return claims.filter((claim) => {
+        const statement = normalizeChainText(claim.statement ?? '')
+        if (!statement) return true
+        // 真实 payload 的 claim 可能是与 chain 措辞不完全一致的箭头拼接投影文本：
+        // 只要本身含箭头（→ 或 ->）就视为链条重复，不在链条下方再重复整段长文
+        if (statement.includes('→') || statement.includes('->')) return false
+        return statement !== chainText && !statement.includes(chainText)
+      })
+    }
+  }
+  return claims
 }
 
 /* ===================== 反对意见（任务 6） ===================== */
