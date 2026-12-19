@@ -17,7 +17,7 @@
     </view>
 
     <template v-else>
-      <text class="jrb__reason">{{ refutation.overall_reason || '暂无整体说明' }}</text>
+      <text class="jrb__reason">{{ humanizeMachineText(refutation.overall_reason) || '暂无整体说明' }}</text>
 
       <!-- 覆盖范围必须显示（仅自有证据、排除项、未含搜索结果） -->
       <view class="jrb__coverage">
@@ -41,12 +41,12 @@
             </view>
           </view>
 
-          <text class="jrb-item__reason">{{ item.reason || '未说明原因' }}</text>
+          <text class="jrb-item__reason">{{ humanizeMachineText(item.reason) || '未说明原因' }}</text>
 
-          <!-- 替代解释单独一块（不合并到反证理由里） -->
-          <view v-if="item.alternative" class="jrb-item__alt">
+          <!-- 替代解释单独一块（不合并到反证理由里；候选 id/结论词中文化） -->
+          <view v-if="humanizeMachineText(item.alternative)" class="jrb-item__alt">
             <text class="jrb-item__alt-label">替代解释</text>
-            <text class="jrb-item__alt-text">也可能是：{{ item.alternative }}</text>
+            <text class="jrb-item__alt-text">也可能是：{{ humanizeMachineText(item.alternative) }}</text>
           </view>
 
           <view v-if="item.invalid_if" class="jrb-item__invalid">
@@ -88,6 +88,7 @@ import {
   claimRefutationTone,
   coverageText,
   coverageWindowText,
+  humanizeMachineText,
   invalidIfText,
   normalizeFiveQuestions,
   refutationVerdictLabel,

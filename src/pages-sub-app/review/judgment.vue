@@ -17,7 +17,6 @@
       <template v-else>
         <view class="jd-head">
           <text class="jd-head__date">{{ displayDate }}</text>
-          <text v-if="payload.judgment_id" class="jd-head__id">{{ payload.judgment_id }}</text>
         </view>
 
         <!-- 后端无当日报告时会降级返回最近一份：必须让用户知道看的不是所选日 -->
@@ -35,18 +34,24 @@
 
         <JudgmentRefutationBlock :payload="payload" />
 
-        <view v-if="payload.notification" class="jd-notify">
+        <view v-if="notifyText" class="jd-notify">
           <text class="jd-notify__title">收盘提示</text>
-          <text class="jd-notify__text">{{ payload.notification }}</text>
+          <text class="jd-notify__text">{{ notifyText }}</text>
         </view>
 
         <view class="jd-sources">
           <text class="jd-sources__title">来源与血缘</text>
           <text class="jd-sources__line">{{ lineage || '上游研判：无' }}</text>
-          <view v-if="sources.length" class="jd-source-list">
-            <view v-for="(source, idx) in sources" :key="source.evidence_id || idx" class="jd-source">
-              <text class="jd-source__title">{{ sourceTitle(source) }}</text>
-              <text class="jd-source__meta">{{ sourceDetailText(source) }}</text>
+          <view v-if="sources.length">
+            <!-- 来源默认折叠：避免几十条来源把页面拉超长 -->
+            <view class="jd-sources__toggle" @tap="sourcesExpanded = !sourcesExpanded">
+              <text class="jd-sources__toggle-text">来源 {{ sources.length }} 条 · {{ sourcesExpanded ? '收起 ▴' : '展开 ▾' }}</text>
+            </view>
+            <view v-if="sourcesExpanded" class="jd-source-list">
+              <view v-for="(source, idx) in sources" :key="source.evidence_id || idx" class="jd-source">
+                <text class="jd-source__title">{{ sourceTitle(source) }}</text>
+                <text class="jd-source__meta">{{ sourceDetailText(source) }}</text>
+              </view>
             </view>
           </view>
           <text v-else class="jd-sources__line">来源：本日冻结快照</text>
@@ -72,6 +77,7 @@ import FiveQuestionsPanel from './components/FiveQuestionsPanel.vue'
 import JudgmentRefutationBlock from './components/JudgmentRefutationBlock.vue'
 import {
   crossPeriodText,
+  humanizeNotification,
   normalizeFiveQuestions,
   parentJudgmentText,
   sourceDetailText,
@@ -88,6 +94,8 @@ const error = ref('')
 const payload = ref<FiveQuestionsPayload | null>(null)
 /** 报告行自身日期（five_questions.date 缺失时的兜底，用于日期错配提示） */
 const rowDate = ref('')
+/** 底部来源列表默认折叠，点击展开/收起 */
+const sourcesExpanded = ref(false)
 
 const reportDate = computed(() => (payload.value?.date || rowDate.value || '').trim())
 const displayDate = computed(() => reportDate.value || date.value || '研判')
@@ -100,6 +108,7 @@ const emptyDescription = computed(() =>
   dateInvalid.value ? '日期参数无效，无法读取研判' : '该日研判暂无五问数据',
 )
 const crossLine = computed(() => crossPeriodText(payload.value?.cross_period))
+const notifyText = computed(() => humanizeNotification(payload.value?.notification))
 const lineage = computed(() => parentJudgmentText(payload.value))
 const sources = computed(() => payload.value?.sources ?? [])
 const ledgerEntries = computed(() => payload.value?.evidence_ledger?.entries ?? 0)
@@ -169,8 +178,6 @@ onLoad((options) => {
 .jd-head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 16rpx;
   padding: 8rpx 4rpx 20rpx;
 }
 
@@ -179,16 +186,6 @@ onLoad((options) => {
   font-weight: 700;
   color: $ink;
   line-height: $lh-tight;
-}
-
-.jd-head__id {
-  flex-shrink: 1;
-  min-width: 0;
-  font-size: $font-size-sm;
-  color: $ink-mute;
-  line-height: $lh-base;
-  word-break: break-all;
-  text-align: right;
 }
 
 /* 日期错配提示条：醒目但克制（告警浅底 + 左边框，不用大红块） */
@@ -280,6 +277,20 @@ onLoad((options) => {
   color: $ink-soft;
   line-height: $lh-base;
   margin-bottom: 8rpx;
+}
+
+/* 来源折叠入口：整行可点，最小高度保证触控区充足 */
+.jd-sources__toggle {
+  min-height: 64rpx;
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.jd-sources__toggle-text {
+  font-size: $font-size-base;
+  color: $primary;
+  line-height: $lh-base;
 }
 
 .jd-source-list {

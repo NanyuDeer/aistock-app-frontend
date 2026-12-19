@@ -64,10 +64,10 @@
           </view>
         </view>
 
-        <!-- 结论列表 -->
-        <view v-if="q.claims && q.claims.length" class="fqp-claims">
+        <!-- 结论列表（展示层去重：与 Q4 三小块 / Q2 链条重复的 claim 不重复渲染） -->
+        <view v-if="visibleClaims(q).length" class="fqp-claims">
           <view
-            v-for="(claim, cidx) in q.claims"
+            v-for="(claim, cidx) in visibleClaims(q)"
             :key="claim.claim_id || `${q.key}-claim-${cidx}`"
             class="fqp-claim"
           >
@@ -87,20 +87,22 @@
         <!-- 缺口说明（Q3 insufficient 已由主动诚实块承接） -->
         <view v-if="missingLines(q).length" class="fqp-missing">
           <text v-for="(line, midx) in missingLines(q)" :key="midx" class="fqp-missing__line">
-            缺口：{{ line }}
+            暂缺依据：{{ line }}
           </text>
         </view>
 
         <!-- 空结论兜底 -->
         <text v-if="showEmptyNote(q)" class="fqp-empty">暂无结论</text>
 
-        <!-- FB-7：来源标记（有映射展示来源 chip，否则标注本日冻结快照） -->
+        <!-- FB-7：来源标记（默认折叠，点击展开后渲染 chip；否则标注本日冻结快照） -->
         <view class="fqp-card__foot">
-          <template v-if="sourcesForItem(q, normalizedPayload).length">
-            <text class="fqp-source-label">来源</text>
-            <view class="fqp-chips">
+          <template v-if="cardSources(q).length">
+            <view class="fqp-source-toggle" @tap="toggleSources(q.key)">
+              <text class="fqp-source-toggle__text">来源 {{ cardSources(q).length }} 条 · {{ isSourcesExpanded(q.key) ? '收起 ▴' : '展开 ▾' }}</text>
+            </view>
+            <view v-if="isSourcesExpanded(q.key)" class="fqp-chips">
               <view
-                v-for="source in sourcesForItem(q, normalizedPayload)"
+                v-for="source in cardSources(q)"
                 :key="source.evidence_id || source.title"
                 class="fqp-chip"
               >
@@ -112,16 +114,18 @@
         </view>
       </view>
 
-      <!-- FB-8：五问分歧（conflicts 非空才渲染） -->
+      <!-- FB-8：五问分歧（conflicts 非空才渲染；候选 id/结论词中文化） -->
       <view v-if="conflicts.length" class="fqp-conflicts">
         <text class="fqp-conflicts__title">五问分歧</text>
         <view v-for="(conflict, idx) in conflicts" :key="idx" class="fqp-conflict">
           <text v-if="conflictPartiesText(conflict.parties)" class="fqp-conflict__parties">
             {{ conflictPartiesText(conflict.parties) }}
           </text>
-          <text v-if="conflict.reason" class="fqp-conflict__reason">{{ conflict.reason }}</text>
-          <text v-if="conflict.resolution" class="fqp-conflict__resolution">
-            处理：{{ conflict.resolution }}
+          <text v-if="humanizeMachineText(conflict.reason)" class="fqp-conflict__reason">
+            {{ humanizeMachineText(conflict.reason) }}
+          </text>
+          <text v-if="humanizeMachineText(conflict.resolution)" class="fqp-conflict__resolution">
+            处理：{{ humanizeMachineText(conflict.resolution) }}
           </text>
         </view>
       </view>
@@ -135,10 +139,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type {
   FiveQuestionClaimView,
   FiveQuestionConflict,
+  FiveQuestionSource,
   FiveQuestionView,
   FiveQuestionsPayload,
 } from '@/shared/api/modules/review'
@@ -148,7 +153,9 @@ import {
   depthHint,
   depthLabel,
   depthTone,
+  displayClaims,
   expectationHonestyText,
+  humanizeMachineText,
   missingLines,
   normalizeFiveQuestions,
   parentJudgmentText,
@@ -172,6 +179,26 @@ const normalizedPayload = computed(() => normalizeFiveQuestions(props.payload))
 const questions = computed<FiveQuestionView[]>(() => normalizedPayload.value?.questions_view ?? [])
 const conflicts = computed<FiveQuestionConflict[]>(() => normalizedPayload.value?.conflicts ?? [])
 const lineage = computed(() => parentJudgmentText(normalizedPayload.value))
+
+/** 每张卡片的来源 chips 默认折叠（按问题 key 记录展开态） */
+const expandedSources = ref<Record<string, boolean>>({})
+
+function isSourcesExpanded(key: string): boolean {
+  return expandedSources.value[key] === true
+}
+
+function toggleSources(key: string): void {
+  expandedSources.value = { ...expandedSources.value, [key]: !isSourcesExpanded(key) }
+}
+
+function cardSources(q: FiveQuestionView): FiveQuestionSource[] {
+  return sourcesForItem(q, normalizedPayload.value)
+}
+
+/** 展示层过滤与上方区块重复的 claim（不改原始数据） */
+function visibleClaims(q: FiveQuestionView): FiveQuestionClaimView[] {
+  return displayClaims(q)
+}
 
 function isSilentExpectation(q: FiveQuestionView): boolean {
   return q.key === 'expectation' && q.status === 'insufficient'
@@ -225,7 +252,7 @@ function pricingCells(q: FiveQuestionView): PricingCell[] {
 }
 
 function showEmptyNote(q: FiveQuestionView): boolean {
-  if (q.claims && q.claims.length) return false
+  if (visibleClaims(q).length) return false
   if (missingLines(q).length) return false
   if (isSilentExpectation(q)) return false
   // Q4 三小块固定出现，不算「暂无结论」
@@ -435,21 +462,23 @@ function showEmptyNote(q: FiveQuestionView): boolean {
   line-height: $lh-base;
 }
 
-/* ===== FB-3：传导链节点 + 箭头 ===== */
+/* ===== FB-3：传导链节点 + 箭头 =====
+ * 纵向布局：节点全宽、箭头居中独占一行，避免长节点 + 箭头在 flex-wrap 下箭头孤悬行首 */
 .fqp-chain {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8rpx;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6rpx;
   margin-bottom: 12rpx;
 }
 
 .fqp-chain__node {
+  width: 100%;
+  box-sizing: border-box;
   padding: 8rpx 16rpx;
   background: $bg-soft;
   border: 1rpx solid $line;
   border-radius: $r-xs;
-  max-width: 100%;
 }
 
 .fqp-chain__node-text {
@@ -459,10 +488,12 @@ function showEmptyNote(q: FiveQuestionView): boolean {
 }
 
 .fqp-chain__arrow {
+  align-self: center;
   font-size: $font-size-md;
   font-weight: 600;
   color: $primary;
-  padding: 0 2rpx;
+  line-height: $lh-tight;
+  padding: 2rpx 0;
 }
 
 .fqp-chain__short {
@@ -574,12 +605,22 @@ function showEmptyNote(q: FiveQuestionView): boolean {
   border-top: 1rpx solid $line-soft;
 }
 
-.fqp-source-label {
+/* 来源折叠入口：整行可点，最小高度保证触控区充足 */
+.fqp-source-toggle {
+  width: 100%;
+  min-height: 64rpx;
+  display: flex;
+  align-items: center;
+}
+
+.fqp-source-toggle__text {
   font-size: $font-size-sm;
-  color: $ink-mute;
+  color: $primary;
+  line-height: $lh-base;
 }
 
 .fqp-chips {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 8rpx;

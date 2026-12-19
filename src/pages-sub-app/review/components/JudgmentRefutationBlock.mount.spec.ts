@@ -87,6 +87,48 @@ describe('JudgmentRefutationBlock · 有反证', () => {
     }
   })
 
+  it('整体说明/逐条原因/替代解释里的候选 id 与结论词中文化', () => {
+    const payload = payloadWithRefutation({
+      overall_verdict: 'upheld',
+      overall_reason: '整体维持upheld，候选 industry_technology_supply 与 market_positioning_liquidity 存在分歧',
+      evidence_ids: [],
+      claim_refutations: [
+        {
+          claim_id: 'claim_x',
+          verdict: 'weakened',
+          reason: '反驳 inconclusive，原判 industry_technology_supply 被削弱',
+          evidence_ids: [],
+          alternative: '也可能是 market_positioning_liquidity 主导 overturned',
+          invalid_if: null,
+        },
+      ],
+      coverage: { total: 2, admitted: 2, excluded: {} },
+    })
+    const wrapper = mount(JudgmentRefutationBlock, { props: { payload } })
+    expect(wrapper.text()).toContain('产业与技术供给')
+    expect(wrapper.text()).toContain('市场定位与资金面')
+    expect(wrapper.text()).toContain('成立')
+    expect(wrapper.text()).not.toContain('industry_technology_supply')
+    expect(wrapper.text()).not.toContain('market_positioning_liquidity')
+    expect(wrapper.text()).not.toContain('upheld')
+    expect(wrapper.text()).not.toContain('inconclusive')
+    expect(wrapper.text()).not.toContain('overturned')
+    const item = wrapper.find('.jrb-item')
+    expect(item.text()).toContain('反驳 无法判断')
+    expect(item.find('.jrb-item__alt').text()).toContain('被推翻')
+  })
+
+  it('证据详情 admission 中文化为「准入 已通过」，不出现「准入 ok」', async () => {
+    const wrapper = mount(JudgmentRefutationBlock, { props: { payload: makeFiveQuestionsPayload() } })
+    await wrapper.find('.jrb-ev__row').trigger('tap')
+    const detail = wrapper.find('.jrb-ev__detail')
+    expect(detail.text()).toContain('准入 已通过')
+    expect(detail.text()).not.toContain('准入 ok')
+    // 未知但无下划线的 provider 保留原样（warehouse），下划线机器码不出现
+    expect(detail.text()).toContain('warehouse')
+    expect(detail.text()).not.toMatch(/tavily_[a-z_]+/)
+  })
+
   it('无逐条问题时显示「未发现明显反证」，不用绿勾', () => {
     const wrapper = mount(JudgmentRefutationBlock, {
       props: {
