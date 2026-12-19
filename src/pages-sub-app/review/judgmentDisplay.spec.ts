@@ -13,6 +13,7 @@ import {
   conflictText,
   containsPrecisePricingPercentage,
   coverageText,
+  crossPeriodText,
   coverageWindowText,
   depthDowngradeNote,
   depthHint,
@@ -900,5 +901,23 @@ describe('attribution 归一化与研判结论 conclusionSummary', () => {
     expect(summary.primaryLine).toBe('主因：custom flow chain')
     expect(summary.primaryLine).not.toContain('_')
     expect(summary.confidenceLabel).toBe('')
+  })
+})
+
+describe('跨期观察 driver_type 中文化', () => {
+  it('reason 里的 transient_market/sector_rotation 不裸露英文枚举', () => {
+    const text = crossPeriodText({
+      label: 'temporary',
+      window: 5,
+      dates: ['2026-12-07'],
+      missing_dates: [],
+      reason:
+        '历史上主导主因类别（transient_market）近 5 日出现 3 次，当前主因类别（sector_rotation）未延续',
+    })
+    expect(text).toContain('暂时扰动')
+    expect(text).toContain('市场短期波动/情绪')
+    expect(text).toContain('资金主线/风格轮动')
+    expect(text).not.toContain('transient_market')
+    expect(text).not.toContain('sector_rotation')
   })
 })
