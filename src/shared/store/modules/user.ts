@@ -170,10 +170,32 @@ export const useUserStore = defineStore('user', () => {
   async function restoreSession() {
     try {
       await fetchUserInfo()
-      return true
+      // 滑动续期：校验通过说明 token 仍有效，换发新 token（30 天），活跃用户不再周期性掉登录；
+      // 续签失败不改变「已登录」结论（网络抖动等），401 由 request 拦截器统一清登录态
+      await refreshToken()
+      // 续签若 401 被拦截器清掉 token（极端窗口），不能仍报已登录
+      return !!token.value
     } catch (e) {
       const statusCode = (e as { statusCode?: number })?.statusCode
       if (statusCode === 401) clearSession()
+      return false
+    }
+  }
+
+  /**
+   * 滑动续期：用当前有效 token 换发新 token（30 天）。
+   * 失败（含网络异常）静默返回 false，不清登录态；返回 401 时由 request 拦截器统一清登录态。
+   */
+  async function refreshToken(): Promise<boolean> {
+    try {
+      const result = await authApi.refreshToken()
+      if (result?.token) {
+        token.value = result.token
+        storage.set(STORAGE_KEYS.TOKEN, result.token)
+        return true
+      }
+      return false
+    } catch {
       return false
     }
   }
@@ -221,6 +243,7 @@ export const useUserStore = defineStore('user', () => {
     handleScanLoginSuccess,
     fetchUserInfo,
     restoreSession,
+    refreshToken,
     fetchSettings,
     updateSetting,
     logout,

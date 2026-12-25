@@ -4,18 +4,30 @@
  * - 该股票出现比叉掉时刻更新的消息（异动或通知）后，卡片重新出现。
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
 import { buildAlertCards, useStockAlerts, type StockAlertItem } from './useStockAlerts'
 import type { UserNotification } from '@/shared/api/modules/notifications'
+import { useUserStore } from '@/shared/store/modules/user'
+import { useFavoritesStore } from '@/shared/store/modules/favorites'
 
 // ── API 桩：数据由测试直接喂给 fetchRecent 的两个来源 ──
 const traceList = vi.fn()
 const notifyList = vi.fn()
+const stockGetFavorites = vi.fn()
+const stockGetCoreQuotes = vi.fn()
 
 vi.mock('@/shared/api/modules/stockTrace', () => ({
   stockTraceApi: { list: (...a: unknown[]) => traceList(...a) },
 }))
 vi.mock('@/shared/api/modules/notifications', () => ({
   notificationApi: { list: (...a: unknown[]) => notifyList(...a) },
+}))
+// 自选股 store 拉取自选股列表/行情用的接口
+vi.mock('@/shared/api/modules/stock', () => ({
+  stockApi: {
+    getFavorites: () => stockGetFavorites(),
+    getCoreQuotes: (...a: unknown[]) => stockGetCoreQuotes(...a),
+  },
 }))
 // 异动去重/过滤是另一模块的口径，本测试不关心：透传即可
 vi.mock('@/modules/favorites/components/insightCards', () => ({
@@ -80,12 +92,28 @@ function feed(items: StockAlertItem[], notifications: ReturnType<typeof makeNoti
   notifyList.mockResolvedValue({ items: notifications })
 }
 
-beforeEach(() => {
+/** 当前登录用户的自选股（默认两只；卡片只弹自选股内的股票） */
+const FAVORITE_SYMBOLS = ['600519', '300750']
+
+/** 登录并把当前用户自选股加载就绪（favoritesStore.hasCurrentData() === true） */
+async function loginWithFavorites(symbols: string[] = FAVORITE_SYMBOLS): Promise<void> {
+  store.token = 'test-token'
+  stockGetFavorites.mockResolvedValue(symbols.map((symbol) => ({ symbol, name: `股${symbol}` })))
+  stockGetCoreQuotes.mockResolvedValue([])
+  useUserStore()
+  await useFavoritesStore().fetchFavorites({ silent: true })
+}
+
+beforeEach(async () => {
   store = {}
   traceList.mockReset()
   notifyList.mockReset()
+  stockGetFavorites.mockReset()
+  stockGetCoreQuotes.mockReset()
   vi.useFakeTimers()
   vi.setSystemTime(new Date('2026-11-14T06:00:00Z'))
+  setActivePinia(createPinia())
+  await loginWithFavorites()
 })
 
 describe('buildAlertCards 最新消息时刻', () => {
@@ -103,6 +131,42 @@ describe('buildAlertCards 最新消息时刻', () => {
   it('无通知时 latestNotifyTime 为 0', () => {
     const cards = buildAlertCards([makeItem('600519', '2026-11-14T01:00:00Z')], [])
     expect(cards[0].latestNotifyTime).toBe(0)
+  })
+})
+
+describe('仅自选股才弹（非自选股 / 未登录 / 自选股未就绪不弹）', () => {
+  it('已登录：只弹当前用户自选股的卡片，非自选股不弹', async () => {
+    feed(
+      [makeItem('600519', '2026-11-14T01:00:00Z'), makeItem('000002', '2026-11-14T01:10:00Z')],
+      [
+        makeNotification('600519', '2026-11-14T02:00:00Z'),
+        makeNotification('000002', '2026-11-14T02:00:00Z'),
+      ],
+    )
+    const alerts = useStockAlerts()
+    await alerts.fetchRecent()
+    expect(alerts.cards.value.map((c) => c.symbol)).toEqual(['600519'])
+  })
+
+  it('未登录：不弹且不请求异动/通知接口', async () => {
+    store = {}
+    setActivePinia(createPinia())
+    feed([makeItem('600519', '2026-11-14T01:00:00Z')], [])
+    const alerts = useStockAlerts()
+    await alerts.fetchRecent()
+    expect(alerts.cards.value).toHaveLength(0)
+    expect(traceList).not.toHaveBeenCalled()
+    expect(notifyList).not.toHaveBeenCalled()
+  })
+
+  it('已登录但自选股数据尚未就绪：不弹（避免用旧缓存/他人自选当本人自选）', async () => {
+    store = {}
+    store.token = 'test-token'
+    setActivePinia(createPinia())
+    feed([makeItem('600519', '2026-11-14T01:00:00Z')], [])
+    const alerts = useStockAlerts()
+    await alerts.fetchRecent()
+    expect(alerts.cards.value).toHaveLength(0)
   })
 })
 

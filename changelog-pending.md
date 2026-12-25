@@ -1,3 +1,12 @@
+## 2026-12-24 · 异动弹窗仅自选股 + 登录滑动续期 + 401 清 Pinia
+
+- `src/shared/utils/useStockAlerts.ts`：首页悬浮异动/消息卡只弹当前登录用户自选股——`cards` 三道过滤（未登录 / `favoritesStore.hasCurrentData()` 未就绪 / symbol 不在 `favoritesStore.stocks` 均不弹）；`fetchRecent` 未登录直接跳过不请求（后端 `/cn/favorites/movements` 对未登录/失效 token 会降级返回全市场异动 HTTP 200，不是 401）。
+- `src/shared/utils/useStockAlerts.spec.ts`：改为 Pinia + 自选股 store 驱动；新增 3 例（非自选股过滤 / 未登录不请求不弹 / 自选股未就绪不弹）→ 10 passed。
+- `src/shared/api/request.ts`：401 清 storage 后动态导入 `useUserStore().clearSession()` 同步清 Pinia 内存登录态（避免「界面已登录、请求不带 token」分裂）。
+- `src/shared/api/modules/auth.ts` + `src/shared/store/modules/user.ts`：新增 `refreshToken()` → `POST /api/auth/refresh`；`restoreSession()` 校验成功后自动续签（30 天滑动续期，防周期性掉登录）。
+- 验证：`pnpm vitest run src/shared/utils/useStockAlerts.spec.ts` 10 passed；`pnpm type-check` exit 0。
+- 文档：`AGENTS.md`（useStockAlerts 口径 + auth `refreshToken`）、`src/modules/user/AGENTS.md`（401 清 Pinia + 30 天滑动续期）。
+
 ## 2026-12-19 · 合并 8 个 PR（app-frontend #176/#178/#179、app-api #187/#188/#189、agent-py #264/#266）
 
 - app-frontend：先快进 master（#177 经济日历），依次合并 #179 macro 预期、#176 任务5 市场状态、#178 独立反证详情；#176/#178 在 `shared/api/modules/agent.ts`（rhythm 契约：市场四态 + 破局条件）、`tests/run-node-specs.mjs`（node 测试基线）、`vite.config.spec.ts`（briefing 代理断言/测试名）冲突，均保留双方内容。

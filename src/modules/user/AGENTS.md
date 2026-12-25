@@ -29,7 +29,8 @@
 - 登录方式: 微信扫码（H5）、微信 SDK（小程序）、邮箱验证码、手机号验证码、密码登录（2026-09-26 新增）
 - 密码登录/注册（2026-09-26）: 后端 `POST /auth/password/login` 仅**账号维度**节流（同账号 15 分钟内失败达 10 次才 429），429 仅提示「尝试过于频繁，请稍后再试」，**不降级**；注册走 `POST /auth/register`（注册即登录），存量账号（未设密码）也可用此接口**补设密码**，已设密码返回 409 → 引导「去登录」
 - 设置密码: 后端仅支持「首次设置密码」（无修改/重置接口）；`/users/me` 返回 `hasPassword`（服务端权威），`userStore.hasPassword` 由 `fetchUserInfo()` 同步；设置入口在 `account-security.vue`（验证码发到已绑定身份，手机号优先）；登录成功且未设密码时会一次性引导
-- 401 错误不强制跳转登录页，仅清除 token
+- 401 错误不强制跳转登录页：清除本地 token（storage）+ 同步清 Pinia 登录态（`request.ts` 401 时动态导入 `useUserStore().clearSession()`，避免「界面已登录、请求不带 token」分裂，2026-12-24）
+- 登录 token 有效期 30 天 + 滑动续期（2026-12-24）：`App.vue onShow` → `userStore.restoreSession()` 校验 `/users/me` 成功后自动调 `POST /api/auth/refresh` 换发新 token 并写回 storage；续签失败不清登录态（网络抖动），401 由拦截器统一清
 
 ## 设置页「AI 个性化服务」区（画像自动挖掘一期，2026-11-05）
 

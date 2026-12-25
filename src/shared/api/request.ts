@@ -44,6 +44,12 @@ http.interceptors.response.use(
       uni.removeStorageSync('token')
       uni.removeStorageSync('user_info')
       uni.removeStorageSync('favorites')
+      // 同步清 Pinia 内存登录态：只删 storage 会让 userStore 内存里仍是「已登录」，
+      // 出现「界面显示已登录、后续请求不带 token 全部 401」的状态分裂。
+      // 动态导入避免 request ↔ user store 的模块循环依赖；Pinia 未激活（如单测）时忽略。
+      void import('@/shared/store/modules/user')
+        .then(({ useUserStore }) => { useUserStore().clearSession() })
+        .catch(() => { /* Pinia 未激活，忽略 */ })
     }
     // 兼容 App 端：请求成功但 statusCode 非 2xx 时，error.errMsg 可能是 'request:ok'
     // （uni.request 层面成功），但 luch-request 因状态码非 2xx 走错误回调

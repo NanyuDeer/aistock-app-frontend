@@ -10,7 +10,9 @@
  *
  * stock-trace 侧口径完全复用既有消费者（monitor.vue / insight.vue / AlertContent.vue）：
  * filter(isUnattributableMovement) → dedupeDailyMovements → 倒序。
- * 未登录时两接口均 401 → 卡片为空，悬浮层自然不渲染（自选股需登录）。
+ * 只弹「当前登录用户自选股」的消息卡：后端对未登录/失效 token 会把 /cn/favorites/movements
+ * 降级为全市场异动（HTTP 200），所以前端必须自己按自选股过滤，非自选股不弹。
+ * 未登录 / 自选股尚未就绪 → 卡片为空，悬浮层自然不渲染。
  */
 import { computed, ref } from 'vue'
 import { stockTraceApi, type StockTraceEvent } from '@/shared/api/modules/stockTrace'
@@ -26,6 +28,8 @@ import {
 import { formatTime } from '@/shared/utils/datetime'
 import { isTradingTime } from '@/shared/utils/tradingTime'
 import { storage, STORAGE_KEYS } from '@/shared/utils/storage'
+import { useUserStore } from '@/shared/store/modules/user'
+import { useFavoritesStore } from '@/shared/store/modules/favorites'
 
 /** 卡内 5 类消息的固定展示顺序（用户可见措辞） */
 export const ALERT_CATEGORY_ORDER: NotificationCategory[] = [
@@ -166,6 +170,8 @@ export function useStockAlerts(pollIntervalMs = 60_000) {
   const items = ref<StockAlertItem[]>([])
   const notifications = ref<UserNotification[]>([])
   const loading = ref(false)
+  const userStore = useUserStore()
+  const favoritesStore = useFavoritesStore()
   /**
    * symbol → 叉掉时刻（ms）。持久化到本地存储：重启后仍不显示旧消息；
    * 该股票出现比叉掉时刻更新的异动/通知后，卡片自动重新出现。
@@ -184,6 +190,13 @@ export function useStockAlerts(pollIntervalMs = 60_000) {
   /** 拉取最近异动（首页口径：与 AlertContent.vue 一致，**不传** visible_only/since）
    *  + 最近通知（卡内 5 类消息来源）。两请求并发，通知失败时降级为空（不阻塞异动展示）。 */
   async function fetchRecent(): Promise<void> {
+    // 未登录直接跳过：/cn/favorites/movements 对未登录会降级返回全市场异动（200），
+    // 拉回来也会被自选股过滤掉，避免无意义请求（通知接口未登录也是 401）
+    if (!userStore.isLoggedIn()) {
+      items.value = []
+      notifications.value = []
+      return
+    }
     loading.value = true
     try {
       const [tracePage, notifyPage] = await Promise.all([
@@ -205,14 +218,23 @@ export function useStockAlerts(pollIntervalMs = 60_000) {
     }
   }
 
-  /** 悬浮层用：按股票聚合的卡片。叉掉过的股票仅在其消息全部不比叉掉时刻新时隐藏（新消息 → 重现） */
-  const cards = computed<StockAlertCard[]>(() =>
-    buildAlertCards(items.value, notifications.value).filter((card) => {
+  /**
+   * 悬浮层用：按股票聚合的卡片，只保留当前登录用户自选股的卡片（不是自选股则不弹）。
+   * - 未登录 → 不弹（自选股需登录）
+   * - 自选股数据尚未对当前登录态加载完成 → 不弹（避免把缓存里的旧/他人自选股当成本人自选）
+   * 叉掉过的股票仅在其消息全部不比叉掉时刻新时隐藏（新消息 → 重现）
+   */
+  const cards = computed<StockAlertCard[]>(() => {
+    if (!userStore.isLoggedIn()) return []
+    if (!favoritesStore.hasCurrentData()) return []
+    const favoriteSymbols = new Set(favoritesStore.stocks.map((stock) => stock.symbol))
+    return buildAlertCards(items.value, notifications.value).filter((card) => {
+      if (!favoriteSymbols.has(card.symbol)) return false
       const at = dismissedAt.value[card.symbol]
       if (at === undefined) return true
       return Math.max(card.sortTime, card.latestNotifyTime) > at
-    }),
-  )
+    })
+  })
 
   /** 该股票是否有叉掉记录（不代表当前不可见：出现新消息后会重新可见） */
   function isDismissed(symbol: string): boolean {

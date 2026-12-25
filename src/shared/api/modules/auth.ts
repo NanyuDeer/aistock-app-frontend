@@ -125,6 +125,11 @@ export const authApi = {
     return request.post('/auth/logout')
   },
 
+  /** 滑动续期：用当前有效 token 换发新 token（30 天）；过期/已撤销 → 401 */
+  refreshToken() {
+    return request.post<{ token: string; expiresAt?: string }>('/auth/refresh')
+  },
+
   /** 获取当前用户信息 */
   getUserInfo() {
     return request.get<UserInfo>('/users/me')
