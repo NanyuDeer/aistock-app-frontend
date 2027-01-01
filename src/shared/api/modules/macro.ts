@@ -12,6 +12,7 @@ export interface MacroReading {
   delta: number | null
   slope: number | null
   observedAt: string
+  publicDate?: string | null
   isBackfill: boolean
 }
 
